@@ -162,12 +162,17 @@ describe('calcolaFattura: regole e invarianti', () => {
       opposizioneSts: true,
       righe: [{ compenso: 8000, natura: 'esente_sanitaria' }],
     });
-    expect(r.diciture.join(' ')).toMatch(/art\. 10.*n\. 18/);
+    // dal 1° gennaio 2027 si applica il Testo unico IVA (D.Lgs. 10/2026, art. 171): l'art. 10 DPR 633/72 è abrogato
+    expect(r.diciture.join(' ')).toMatch(/art\. 37, comma 1, lett\. t\) del D\.Lgs\. 10\/2026/);
+    expect(r.diciture.join(' ')).not.toMatch(/633\/1972/);
+    expect(
+      calcolaFattura({ ...base, anno: 2026, righe: [{ compenso: 8000, natura: 'esente_sanitaria' }] }).diciture.join(' '),
+    ).toMatch(/art\. 10, comma 1, n\. 18 del DPR 633\/1972/);
     expect(r.diciture.join(' ')).toMatch(/bollo/i);
     expect(r.diciture.join(' ')).toMatch(/opposizione/i);
     expect(
       calcolaFattura({ ...base, righe: [{ compenso: 8000, natura: 'imponibile' }] }).diciture.join(' '),
-    ).not.toMatch(/art\. 10/);
+    ).not.toMatch(/art\. (10|37)/);
   });
 
   it('spiegazioni in parole semplici e regole da verificare segnalate', () => {

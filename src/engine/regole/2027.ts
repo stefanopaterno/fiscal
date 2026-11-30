@@ -1,5 +1,5 @@
 import {
-  DICITURE,
+  DICITURE_TESTO_UNICO_IVA,
   IMPORTO_BOLLO,
   INTEGRATIVO_FUORI_RITENUTA,
   IVA_ORDINARIA,
@@ -25,5 +25,5 @@ export const regole2027: RegoleFatturazione = {
   importoBollo: IMPORTO_BOLLO,
   aliquotaRitenuta: RITENUTA_ACCONTO,
   integrativoFuoriRitenuta: INTEGRATIVO_FUORI_RITENUTA,
-  diciture: DICITURE,
+  diciture: DICITURE_TESTO_UNICO_IVA,
 };
