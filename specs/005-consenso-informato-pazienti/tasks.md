@@ -14,11 +14,11 @@
 
 ## Emendamento 2026-11-30 — Modulo precompilato (US6)
 
-- [ ] T040 Costituzione 2.10.0 e spec 005 emendata (FR-009, US6, FR-019…FR-025)
-- [ ] T041 Migrazione `20261130000100_consenso_precompilato` (clienti.luogo_nascita, modelli_consenso.testo, azione `modulo_preparato`) + test pgTAP
-- [ ] T042 [US6] Test unitari del motore `tests/unit/consensi-modulo.test.ts` (prima del codice)
-- [ ] T043 [US6] Motore `src/engine/consensi/modulo.ts` (catalogo, compila, sconosciuti, blocchi, dati da regole)
-- [ ] T044 [US6] Modelli: testo del modello con catalogo e avviso segnaposto (`ModelliConsenso.tsx`, `dati.ts`)
-- [ ] T045 [US6] Anagrafica: campo luogo di nascita (`SchedaCliente.tsx`, tipo `Cliente`)
-- [ ] T046 [US6] Pagina `/app/consensi/modulo/` + `PreparaModulo.tsx` (foglio A4, dati terzi solo in memoria, evento)
-- [ ] T047 [US6] Pulsante «Prepara il modulo» in `SchedaConsensi.tsx`; e2e in `tests/e2e/consensi.spec.ts`
+- [x] T040 Costituzione 2.10.0 e spec 005 emendata (FR-009, US6, FR-019…FR-025)
+- [x] T041 Migrazione `20261130000100_consenso_precompilato` (clienti.luogo_nascita, modelli_consenso.testo, azione `modulo_preparato`) + test pgTAP
+- [x] T042 [US6] Test unitari del motore `tests/unit/consensi-modulo.test.ts` (prima del codice)
+- [x] T043 [US6] Motore `src/engine/consensi/modulo.ts` (catalogo, compila, sconosciuti, blocchi, dati da regole)
+- [x] T044 [US6] Modelli: testo del modello con catalogo e avviso segnaposto (`ModelliConsenso.tsx`, `dati.ts`)
+- [x] T045 [US6] Anagrafica: campo luogo di nascita (`SchedaCliente.tsx`, tipo `Cliente`)
+- [x] T046 [US6] Pagina `/app/consensi/modulo/` + `PreparaModulo.tsx` (foglio A4, dati terzi solo in memoria, evento)
+- [x] T047 [US6] Pulsante «Prepara il modulo» in `SchedaConsensi.tsx`; e2e in `tests/e2e/consensi.spec.ts`
