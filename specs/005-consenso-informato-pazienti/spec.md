@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-20
 
-**Status**: Implementata (2026-11-24)
+**Status**: Implementata (2026-11-24); emendata il 2026-11-30 (modulo precompilato, US6)
 
 **Input**: User description: "Per i pazienti voglio conservare anche il consenso informato."
 
@@ -25,6 +25,13 @@
 - Q: Per un minore quando il consenso è completo? → A: Con la firma di entrambi i genitori oppure di un rappresentante legale unico (ruolo generico: genitore unico esercente la responsabilità, tutore, amministratore di sostegno). Un maggiorenne firma da sé o tramite il rappresentante legale.
 - Q: Come si caricano i modelli? → A: PDF del modello con versione e data di entrata in vigore (file facoltativo).
 - Q: Da dove si ricava la data di nascita? → A: Dal codice fiscale del paziente, già presente per la Tessera Sanitaria: nessun campo nuovo nell'anagrafica.
+
+### Session 2026-11-30
+
+- Q: Fiscal può preparare il modulo di consenso da stampare? → A: Sì, ma il testo resta dell'utente: l'utente scrive (o incolla) il proprio testo nel modello con dei segnaposto `{{...}}`; Fiscal li sostituisce con i dati del profilo professionale, della scheda paziente e delle regole fiscali dell'anno, e prepara il documento da stampare o salvare in PDF. Fiscal non scrive, non suggerisce e non controlla clausole legali.
+- Q: Presenza e online? → A: Un modello per tipo di consenso (per esempio «Percorso in presenza» e «Percorso online»): nessun blocco condizionale nel testo. Tariffe, durata della seduta, preavviso e piattaforma le scrive l'utente nel testo.
+- Q: Luogo di nascita? → A: Nuovo campo facoltativo «luogo di nascita» nella scheda della persona fisica, usato solo per il modulo di consenso (emendamento della costituzione 2.10.0). La data di nascita resta ricavata dal codice fiscale.
+- Q: E i dati di genitori e tutore? → A: Si scrivono al momento della preparazione del modulo e **non si salvano**: finiscono solo nel documento stampato. Quello che resta in Fiscal è, come prima, il firmatario registrato con il consenso firmato (nome e ruolo).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,6 +113,24 @@ L'utente vede nel calendario e nella scheda del paziente i promemoria sui consen
 
 ---
 
+### User Story 6 - Preparare il modulo precompilato dalla scheda del paziente (Priority: P2)
+
+Dalla scheda del paziente l'utente sceglie «Prepara il modulo»: sceglie il modello (per esempio in presenza o online) e chi firma (il paziente, i genitori, il tutore). Fiscal riempie il testo dell'utente con i suoi dati professionali, i dati del paziente e le aliquote dell'anno, e mostra un foglio A4 da stampare o salvare in PDF. Le righe che Fiscal non conosce restano vuote, da compilare a penna.
+
+**Why this priority**: evita di ricopiare a mano anagrafica e dati professionali e riduce gli errori (per esempio un'aliquota dell'integrativo vecchia), ma il consenso si può già registrare senza.
+
+**Independent Test**: con un modello di testo che contiene `{{paziente.nome_completo}}`, `{{paziente.codice_fiscale}}` e `{{fattura.aliquota_integrativo}}`, il foglio preparato per un paziente di prova mostra nome, codice fiscale e «4%» (regole 2027) al posto dei segnaposto; un segnaposto senza dato diventa una riga vuota; un segnaposto sconosciuto viene segnalato prima della stampa.
+
+**Acceptance Scenarios**:
+
+1. **Given** un modello con testo e segnaposto e un paziente adulto in anagrafica, **When** l'utente prepara il modulo, **Then** il foglio contiene il testo dell'utente con i dati del paziente, del profilo e delle regole dell'anno, e la casella «in proprio» barrata.
+2. **Given** un paziente minorenne, **When** l'utente sceglie «genitori» e scrive i dati dei due genitori, **Then** il foglio li mostra, i dati del paziente vanno nella sezione del minore e, chiusa la pagina, i dati dei genitori non restano salvati da nessuna parte.
+3. **Given** un paziente senza luogo di nascita o indirizzo, **When** l'utente prepara il modulo, **Then** quei campi sono righe vuote da compilare a mano.
+4. **Given** un testo con un segnaposto scritto male, **When** l'utente salva il modello o prepara il modulo, **Then** Fiscal elenca i segnaposto che non riconosce.
+5. **Given** un foglio stampato e firmato, **When** l'utente torna nella scheda, **Then** può registrare il consenso con la versione del modello già scelta (US1).
+
+---
+
 ### Edge Cases
 
 - Consenso verbale o registrato in seguito: data di firma diversa dalla data di registrazione nell'app (devono essere due date distinte).
@@ -131,7 +156,7 @@ L'utente vede nel calendario e nella scheda del paziente i promemoria sui consen
 - **FR-006**: Il sistema MUST permettere di registrare la revoca con data e MUST conservare lo storico completo senza sovrascrivere né cancellare i consensi precedenti.
 - **FR-007**: Il sistema MUST segnalare quando un paziente minorenne diventa maggiorenne e richiede un nuovo consenso.
 - **FR-008**: Il sistema MUST permettere di caricare modelli di consenso e informativa con numero di versione e data di entrata in vigore, di legare ogni consenso alla versione firmata e di elencare i pazienti con una versione precedente.
-- **FR-009**: Il sistema MUST NOT fornire né generare testi legali di consenso; MUST permettere all'utente di caricare i propri.
+- **FR-009** *(emendato il 2026-11-30)*: Il sistema MUST NOT fornire, suggerire né controllare testi legali di consenso: i testi sono dell'utente, caricati come PDF o scritti nel modello. Il sistema MAY sostituire nel testo dell'utente i segnaposto del catalogo (FR-020) con i dati già presenti in Fiscal, senza aggiungere né togliere altro testo.
 - **FR-010**: Il sistema MUST NOT conservare nel consenso né nei suoi allegati o note alcun dato clinico (diagnosi, motivi dell'invio, contenuti delle sedute) e MUST limitare il testo libero ai soli motivi amministrativi del consenso.
 - **FR-011**: Il sistema MUST segnalare con un avviso non bloccante l'emissione di una fattura per un paziente senza consenso valido (collegamento con la specifica 003).
 - **FR-012**: Il sistema MUST mostrare nel calendario (specifica 004) i promemoria sui consensi mancanti, incompleti, revocati o da rinnovare.
@@ -142,12 +167,20 @@ L'utente vede nel calendario e nella scheda del paziente i promemoria sui consen
 - **FR-017**: Il sistema MUST NOT cancellare i consensi quando viene eliminato un paziente senza un avviso esplicito e senza una conferma dell'utente.
 - **FR-018**: Se la verifica del dispositivo non è disponibile o fallisce, il sistema MUST NOT mostrare il nome completo e MUST offrire la verifica completa della specifica 002; ogni visualizzazione del nome completo MAY essere registrata nel registro delle modifiche senza contenuti.
 
+- **FR-019**: Il sistema MUST permettere di salvare nel modello di consenso, oltre o al posto del PDF, il testo dell'utente (testo semplice con titoli, grassetto ed elenchi in forma leggera) con segnaposto `{{...}}`.
+- **FR-020**: Il sistema MUST offrire un catalogo fisso di segnaposto, visibile accanto all'editor: dati del professionista (nome, cognome, codice fiscale, partita IVA, indirizzo, albo e numero, IBAN, PEC), dati del paziente o della persona assistita (nome completo, luogo e data di nascita, codice fiscale, indirizzo, comune), dati dei genitori o del tutore (scritti al momento), regole dell'anno (aliquota integrativo, aliquota IVA ordinaria, soglia e importo del bollo), data e luogo della firma e caselle di chi firma. Il sistema MUST segnalare i segnaposto non riconosciuti.
+- **FR-021**: Dalla scheda del paziente il sistema MUST permettere di preparare il modulo scegliendo modello e ruolo di chi firma (in proprio, genitori, tutore o amministratore di sostegno) e MUST mostrare un foglio A4 da stampare o salvare come PDF dal browser.
+- **FR-022**: Un segnaposto senza dato MUST diventare una riga vuota da compilare a mano; il sistema MUST NOT inventare dati.
+- **FR-023**: I dati di genitori e tutore scritti per la preparazione MUST NOT essere salvati nel database, nel dispositivo né nell'indirizzo della pagina.
+- **FR-024**: L'anagrafica della persona fisica MUST avere un campo facoltativo «luogo di nascita», usato solo dal modulo di consenso, con le stesse protezioni degli altri dati del paziente.
+- **FR-025**: La preparazione del modulo MUST essere registrata nel registro delle modifiche come evento senza contenuti («modulo preparato»).
+
 ### Key Entities *(include if feature involves data)*
 
 - **Paziente**: anagrafica minima della specifica 003 con data di nascita (necessaria per distinguere minori e maggiorenni) e riferimento ai consensi.
 - **Consenso**: tipo, data di firma, data di registrazione, versione del testo, stato (presente, incompleto, revocato, da rinnovare), motivazione amministrativa, copia firmata.
 - **Firmatario**: nome, ruolo (paziente, genitore, tutore), data di firma, collegato a un consenso.
-- **Modello di consenso**: testo caricato dall'utente, tipo, numero di versione, data di entrata in vigore.
+- **Modello di consenso**: testo dell'utente (PDF caricato e/o testo con segnaposto), tipo, numero di versione, data di entrata in vigore.
 - **Revoca**: data, consenso collegato, motivazione amministrativa facoltativa.
 - **Registro delle modifiche**: evento (creazione, modifica, revoca), data e ora, riferimento al consenso, senza contenuti.
 
@@ -166,10 +199,10 @@ L'utente vede nel calendario e nella scheda del paziente i promemoria sui consen
 ## Assumptions
 
 - Il consenso informato dello psicologo è richiesto dal Codice Deontologico degli psicologi italiani (art. 24, e art. 31 per i minori) e il trattamento dei dati sulla salute richiede informativa e, ove necessario, consenso (GDPR, art. 9). Gli obblighi esatti, i testi e la necessità del consenso di entrambi i genitori sono da verificare con l'Ordine degli Psicologi o con un consulente; l'app registra, non stabilisce, cosa sia dovuto.
-- L'app **non** fornisce né valida testi legali: i modelli sono caricati dall'utente.
+- L'app **non** fornisce né valida testi legali: i modelli sono dell'utente. Dal 2026-11-30 l'app può solo riempirne i segnaposto con dati che già conosce (US6).
 - Il consenso e il suo stato non sono dati clinici, ma confermano che una persona è paziente di uno psicologo e quindi sono dati sulla salute di categoria particolare (GDPR). Per questo seguono le protezioni della specifica 002 e della costituzione (principio VII e vincolo "Dati dei pazienti"). Il rischio residuo del dato in chiaro, già accettato dall'utente, qui è più alto per le **copie firmate**: l'utente ha deciso di NON cifrare le copie dei consensi (rischio residuo accettato); restano da definire il rapporto con il fornitore (accordo sul trattamento dei dati), la regione dei dati nell'Unione Europea e l'informativa ai pazienti.
 - Le copie firmate stanno nello storage riservato del database (specifica 002), con accesso solo al proprietario; formati, dimensioni massime e comportamento senza connessione sono da definire nel piano (TODO(OFFLINE) nella costituzione).
 - Il sistema usa la data di nascita del paziente solo per distinguere minori e maggiorenni; l'anagrafica resta minima (specifica 003).
 - I tempi di conservazione dei consensi, delle fatture e dei dati dei pazienti sono da verificare (obblighi di conservazione della documentazione professionale e diritto alla cancellazione del GDPR); finché non verificati, l'app non cancella nulla in automatico.
 - Il consenso all'invio dei dati al Sistema Tessera Sanitaria è un'altra cosa: lì esiste solo l'**opposizione** del paziente (specifica 003) e resta gestita nelle fatture; qui si tratta del consenso informato al trattamento e al trattamento dei dati.
-- **Fuori ambito**: firma elettronica o firma grafometrica dei documenti, invio dei consensi ai pazienti, generazione dei testi legali, dati clinici, cartella clinica, agenda delle sedute, notifiche esterne al telefono (e-mail, SMS), fatturazione (003), autenticazione (002).
+- **Fuori ambito**: firma elettronica o firma grafometrica dei documenti, invio dei consensi ai pazienti, scrittura o controllo dei testi legali, dati clinici, cartella clinica, agenda delle sedute, notifiche esterne al telefono (e-mail, SMS), fatturazione (003), autenticazione (002).

@@ -36,3 +36,27 @@ regione UE (VII); spiegazioni nei fumetti con fonte «da verificare» (III, VI);
   con RLS, rischio residuo accettato dall'utente.
 - Durata del consenso, obbligo di entrambi i genitori e tempi di conservazione: da verificare con l'Ordine.
 - Funzionamento senza rete: i consensi richiedono la connessione (come l'archivio documenti).
+
+---
+
+## Emendamento 2026-11-30 — Modulo precompilato (US6, FR-019…FR-025)
+
+**Costituzione**: 2.10.0 (luogo di nascita facoltativo nell'anagrafica; dati di genitori e tutori mai salvati). Principio I rispettato: le aliquote nel modulo vengono da `regolePerAnno` (con gli aggiornamenti della 014), mai scritte nella UI. Principio III: il motore `src/engine/consensi/modulo.ts` ha test scritti prima.
+
+**Dati** (migrazione `20261130000100_consenso_precompilato`):
+- `clienti.luogo_nascita text` facoltativo (≤ 80 caratteri), solo persone fisiche.
+- `modelli_consenso.testo text` facoltativo (≤ 60.000 caratteri): testo dell'utente con segnaposto.
+- `azione_consenso` + valore `modulo_preparato` (evento senza contenuti, FR-025).
+
+**Motore** (`src/engine/consensi/modulo.ts`, puro, senza UI):
+- `CATALOGO`: segnaposto ammessi con etichetta ed esempio (professionista.*, paziente.*, minore.* / assistito.* = paziente quando firma un terzo, genitore1.*, genitore2.*, tutore.*, tutela.*, fattura.*, firma.*, casella.*).
+- `segnapostoSconosciuti(testo)` → elenco dei segnaposto fuori catalogo (FR-020).
+- `compila(testo, dati)` → testo con valori; dato assente → riga `________` (FR-022); caselle ☒/☐.
+- `blocchi(testo)` → titoli (`#`, `##`), paragrafi, elenchi (`- `), righe orizzontali (`---`), grassetto `**…**` e corsivo `*…*` in linea: markdown leggero, senza HTML (niente iniezione nel foglio stampato).
+- `datiDaRegole(regole)` → aliquote formattate («4%», «22%», «77,47 €», «2,00 €»).
+
+**UI**:
+- `ModelliConsenso`: campo «Testo del modello» (area di testo) con catalogo dei segnaposto e avviso sui segnaposto sconosciuti; il PDF diventa facoltativo accanto al testo.
+- `SchedaCliente`: campo «Luogo di nascita» per le persone fisiche.
+- Nuova pagina `/app/consensi/modulo/?paziente=<uuid>` (`PreparaModulo.tsx`): scelta del modello con testo, di chi firma, campi per genitori/tutore solo in memoria, luogo e data della firma; foglio A4 come `StampaFattura` con «Stampa / Salva come PDF». L'indirizzo contiene solo l'identificativo del paziente, mai nomi (FR-023).
+- `SchedaConsensi`: pulsante «Prepara il modulo».
