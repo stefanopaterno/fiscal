@@ -48,7 +48,12 @@ const useStili = makeStyles({
     columnWidth: '380px',
     columnGap: tokens.spacingHorizontalL,
   },
+  // inline-block: la card non si spezza mai tra due colonne (con il solo breakInside il margine
+  // inferiore finiva nella colonna accanto e la sua ombra appariva come una riga vuota).
   gruppo: {
+    display: 'inline-block',
+    width: '100%',
+    verticalAlign: 'top',
     breakInside: 'avoid',
     marginBottom: tokens.spacingVerticalL,
     backgroundColor: tokens.colorNeutralBackground1,
