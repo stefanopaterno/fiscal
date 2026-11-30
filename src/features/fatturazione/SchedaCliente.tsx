@@ -37,6 +37,7 @@ type Modulo = {
   sostituto_imposta: boolean;
   opposizione_sts: boolean;
   pagato_da: string;
+  luogo_nascita: string;
 };
 
 const VUOTO: Modulo = {
@@ -56,6 +57,7 @@ const VUOTO: Modulo = {
   sostituto_imposta: false,
   opposizione_sts: false,
   pagato_da: '',
+  luogo_nascita: '',
 };
 
 const t = (v: string) => (v.trim() === '' ? null : v.trim());
@@ -80,6 +82,7 @@ function inRiga(x: Modulo) {
     sostituto_imposta: persona ? false : x.sostituto_imposta,
     opposizione_sts: persona ? x.opposizione_sts : false,
     pagato_da: persona ? t(x.pagato_da) : null,
+    luogo_nascita: persona ? t(x.luogo_nascita) : null,
   };
 }
 
@@ -211,6 +214,17 @@ export function SchedaCliente({ id, ritorno }: { id: string | null; ritorno: str
                 testo: 'Quello del paziente (anche se minorenne), non di chi paga.',
                 perche:
                   'È obbligatorio in fattura e serve per mandare la spesa al Sistema Tessera Sanitaria, così il paziente la trova nella dichiarazione precompilata.',
+              }}
+            />
+            <CampoTesto
+              etichetta="Luogo di nascita (facoltativo)"
+              lunghezzaMax={80}
+              valore={modulo.luogo_nascita}
+              onChange={cambia('luogo_nascita')}
+              aiuto={{
+                argomento: 'luogo di nascita',
+                testo: 'Serve solo per precompilare il modulo di consenso informato. Non va in fattura.',
+                perche: 'La data di nascita Fiscal la ricava dal codice fiscale; il luogo no, per questo si scrive qui.',
               }}
             />
           </Griglia>

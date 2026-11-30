@@ -11,8 +11,8 @@ import {
   Title2,
   tokens,
 } from '@fluentui/react-components';
-import { Add20Regular, Delete20Regular } from '@fluentui/react-icons';
-import { useSearchParams } from 'next/navigation';
+import { Add20Regular, Delete20Regular, DocumentText20Regular } from '@fluentui/react-icons';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { eta, nascitaDaCodiceFiscale } from '@/engine/consensi/paziente';
 import { completezza, ETICHETTE_STATO, type RuoloFirmatario } from '@/engine/consensi/stato';
@@ -90,11 +90,13 @@ const AZIONI: Record<string, string> = {
   esportato: 'Dati esportati per il paziente',
   nome_mostrato: 'Nomi mostrati',
   modello_caricato: 'Modello caricato',
+  modulo_preparato: 'Modulo preparato per la firma',
 };
 
 export function SchedaConsensi() {
   const s = useStili();
   const id = useSearchParams().get('id') ?? '';
+  const router = useRouter();
   const [quadro, setQuadro] = useState<Quadro | null>(null);
   const [eventi, setEventi] = useState<Evento[]>([]);
   const [errore, setErrore] = useState<string | null>(null);
@@ -161,6 +163,20 @@ export function SchedaConsensi() {
       {esito ? <MessageBar intent="success"><MessageBarBody>{esito}</MessageBarBody></MessageBar> : null}
 
       <AvvisoDpa />
+      <ConAiuto
+        aiuto={{
+          argomento: 'prepara il modulo',
+          testo: 'Prepara il foglio da far firmare: il tuo testo del modello con i dati del paziente già scritti. Poi lo stampi o lo salvi in PDF.',
+        }}
+      >
+        <Button
+          className={s.pulsante}
+          icon={<DocumentText20Regular />}
+          onClick={() => router.push(`/consensi/modulo/?paziente=${paziente.id}`)}
+        >
+          Prepara il modulo da firmare
+        </Button>
+      </ConAiuto>
       <NuovoConsenso
         quadro={quadro}
         pazienteId={paziente.id}

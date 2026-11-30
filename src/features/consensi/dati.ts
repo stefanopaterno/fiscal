@@ -22,6 +22,8 @@ export type Modello = {
   in_vigore_dal: string;
   file_percorso: string | null;
   file_nome: string | null;
+  /** Testo dell'utente con segnaposto {{...}} (US6, FR-019). */
+  testo: string | null;
 };
 export type Firmatario = { id: string; consenso_id: string; nome: string; ruolo: RuoloFirmatario; data_firma: string };
 export type Consenso = {
@@ -116,7 +118,7 @@ export async function leggiQuadro(): Promise<Quadro> {
   const [clienti, tipi, modelli, consensi, firmatari] = await Promise.all([
     sb().from('clienti').select('*').eq('tipo', 'persona_fisica').order('cognome').order('nome'),
     sb().from('tipi_consenso').select('id, versione, nome, descrizione, archiviato').order('nome'),
-    sb().from('modelli_consenso').select('id, genere, tipo_consenso_id, titolo, versione_testo, in_vigore_dal, file_percorso, file_nome').order('in_vigore_dal', { ascending: false }),
+    sb().from('modelli_consenso').select('id, genere, tipo_consenso_id, titolo, versione_testo, in_vigore_dal, file_percorso, file_nome, testo').order('in_vigore_dal', { ascending: false }),
     sb().from('consensi').select('*').order('data_firma', { ascending: false }),
     sb().from('firmatari_consenso').select('id, consenso_id, nome, ruolo, data_firma').order('data_firma'),
   ]);
@@ -184,6 +186,7 @@ export async function caricaModello(m: {
   versione_testo: string;
   in_vigore_dal: string;
   file: File | null;
+  testo?: string;
 }) {
   const id = nuovoId();
   const file = m.file ? await carica(`modelli/${id}`, `${m.genere}-v${m.versione_testo.replace(/[^a-z0-9.]/gi, '-')}`, m.file) : null;
@@ -200,6 +203,7 @@ export async function caricaModello(m: {
       file_tipo: file?.tipo ?? null,
       file_dimensione: file?.dimensione ?? null,
       file_impronta: file?.impronta ?? null,
+      testo: m.testo?.trim() ? m.testo : null,
     }),
   );
   await evento('modello_caricato', null, null);
@@ -314,6 +318,11 @@ export async function esportaPaziente(cliente: Cliente, consensi: ConsensoConFir
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
   await evento('esportato', null, cliente.id);
+}
+
+/** Modulo precompilato stampato o salvato in PDF (FR-025): evento senza contenuti. */
+export async function registraModuloPreparato(cliente_id: string) {
+  await evento('modulo_preparato', null, cliente_id);
 }
 
 // --- Accordo sul trattamento dei dati (DPA) -------------------------------

@@ -60,6 +60,8 @@ export type Cliente = Metadati & {
   sostituto_imposta: boolean;
   opposizione_sts: boolean;
   pagato_da: string | null;
+  /** Solo persone fisiche, solo per il modulo di consenso (specifica 005, FR-024). */
+  luogo_nascita?: string | null;
 };
 
 export type StatoFattura = 'bozza' | 'emessa' | 'annullata';

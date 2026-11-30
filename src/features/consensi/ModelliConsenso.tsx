@@ -1,16 +1,34 @@
 'use client';
 
-import { Badge, Button, makeStyles, MessageBar, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  Badge,
+  Button,
+  Field,
+  makeStyles,
+  MessageBar,
+  MessageBarBody,
+  Spinner,
+  Text,
+  Textarea,
+  tokens,
+} from '@fluentui/react-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CATALOGO, segnapostoSconosciuti } from '@/engine/consensi/modulo';
 import { dataItaliana } from '@/features/fatturazione/DettaglioFattura';
+import { ConAiuto } from '@/ui/AiutoContestuale';
 import { oggiIso } from '@/lib/oggi';
 import { CampoData, CampoScelta, CampoTesto, Griglia, Scheda } from '@/ui/Moduli';
 import { apriFile, caricaModello, leggiQuadro, salvaTipo, type Quadro, type TipoConsenso } from './dati';
 
 /**
  * Tipi di consenso e modelli (specifica 005, US4, FR-002, FR-008, FR-009): i tipi li crea l'utente, i testi sono
- * i suoi (PDF) con versione e data di entrata in vigore. Fiscal non fornisce testi legali. Per ogni versione
- * nuova mostra quanti pazienti hanno firmato una versione precedente.
+ * i suoi (PDF e/o testo con segnaposto, US6) con versione e data di entrata in vigore. Fiscal non fornisce né
+ * controlla testi legali: riempie solo i segnaposto del catalogo. Per ogni versione nuova mostra quanti pazienti
+ * hanno firmato una versione precedente.
  */
 const useStili = makeStyles({
   colonna: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXL, minWidth: 0 },
@@ -26,7 +44,45 @@ const useStili = makeStyles({
   nota: { color: tokens.colorNeutralForeground3 },
   pulsante: { minHeight: '44px', alignSelf: 'flex-start' },
   nascosto: { display: 'none' },
+  testo: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, minHeight: '320px' },
+  catalogo: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  gruppo: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, alignItems: 'center' },
+  chiave: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
 });
+
+const GRUPPI = [...new Set(CATALOGO.map((v) => v.gruppo))];
+
+/** Catalogo dei segnaposto (FR-020): un tocco aggiunge il segnaposto in fondo al testo. */
+function Catalogo({ aggiungi }: { aggiungi: (chiave: string) => void }) {
+  const s = useStili();
+  return (
+    <Accordion collapsible>
+      <AccordionItem value="catalogo">
+        <AccordionHeader>Segnaposto che Fiscal sa riempire</AccordionHeader>
+        <AccordionPanel>
+          <div className={s.catalogo}>
+            <Text size={200} className={s.nota}>
+              Scrivili nel testo tra doppie graffe, per esempio {'{{paziente.nome_completo}}'}. Un tocco lo aggiunge in fondo al testo. Se un dato manca, nel foglio
+              resta una riga da compilare a penna.
+            </Text>
+            {GRUPPI.map((g) => (
+              <div key={g} className={s.catalogo}>
+                <Text weight="semibold" size={200}>{g}</Text>
+                <div className={s.gruppo}>
+                  {CATALOGO.filter((v) => v.gruppo === g).map((v) => (
+                    <Button key={v.chiave} size="small" appearance="subtle" title={v.etichetta} onClick={() => aggiungi(v.chiave)}>
+                      <span className={s.chiave}>{`{{${v.chiave}}}`}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </AccordionPanel>
+      </AccordionItem>
+    </Accordion>
+  );
+}
 
 export function ModelliConsenso() {
   const s = useStili();
@@ -138,7 +194,10 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
   const [versione, setVersione] = useState('');
   const [dal, setDal] = useState(oggiIso());
   const [file, setFile] = useState<File | null>(null);
+  const [testo, setTesto] = useState('');
   const [invio, setInvio] = useState(false);
+  const sconosciuti = segnapostoSconosciuti(testo);
+  const modulo = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
   // pazienti che hanno firmato una versione precedente (FR-008), per il consenso più recente di ogni tipo
@@ -156,7 +215,7 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
       titolo="Modelli: i tuoi testi"
       aiuto={{
         argomento: 'modelli',
-        testo: 'Carica il PDF del tuo consenso o della tua informativa con un numero di versione e la data da cui vale. Fiscal non scrive né controlla testi legali.',
+        testo: 'Carica il PDF del tuo consenso o della tua informativa, oppure incolla il testo del consenso, con un numero di versione e la data da cui vale. Fiscal non scrive né controlla testi legali.',
         dettaglio: 'Quando carichi una versione nuova, i pazienti con la versione precedente diventano «da rinnovare».',
       }}
     >
@@ -174,16 +233,36 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
                 Versione {m.versione_testo} · in vigore dal {dataItaliana(m.in_vigore_dal)}
               </Text>
               {vecchi ? <Text size={200}>{vecchi === 1 ? '1 paziente ha' : `${vecchi} pazienti hanno`} firmato una versione precedente.</Text> : null}
-              {m.file_percorso ? (
-                <Button size="small" className={s.pulsante} onClick={() => void apriFile(m.file_percorso!, m.file_nome ?? 'modello.pdf').catch(() => props.errore('Non riesco a scaricare il file.'))}>
-                  Scarica il PDF
-                </Button>
-              ) : null}
+              <div className={s.riga}>
+                {m.testo ? <Badge appearance="outline" color="brand">testo per il modulo precompilato</Badge> : null}
+                {m.file_percorso ? (
+                  <Button size="small" className={s.pulsante} onClick={() => void apriFile(m.file_percorso!, m.file_nome ?? 'modello.pdf').catch(() => props.errore('Non riesco a scaricare il file.'))}>
+                    Scarica il PDF
+                  </Button>
+                ) : null}
+                {m.testo ? (
+                  <Button
+                    size="small"
+                    className={s.pulsante}
+                    onClick={() => {
+                      setGenere(m.genere);
+                      if (m.tipo_consenso_id) setTipo(m.tipo_consenso_id);
+                      setTitolo(m.titolo);
+                      setVersione('');
+                      setTesto(m.testo!);
+                      modulo.current?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                  >
+                    Nuova versione da questo testo
+                  </Button>
+                ) : null}
+              </div>
             </li>
           );
         })}
       </ul>
 
+      <div ref={modulo} />
       <Text weight="semibold">Carica un modello</Text>
       <Griglia>
         <CampoScelta
@@ -214,6 +293,38 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
         <Button className={s.pulsante} onClick={() => input.current?.click()}>{file ? 'Cambia PDF' : 'Scegli il PDF'}</Button>
         {file ? <Text size={200}>PDF scelto ({Math.ceil(file.size / 1024)} kB)</Text> : <Text size={200} className={s.nota}>Facoltativo</Text>}
       </div>
+      {genere === 'consenso' ? (
+        <>
+          <ConAiuto
+            aiuto={{
+              argomento: 'testo del modello',
+              testo:
+                'Facoltativo. Incolla qui il tuo testo per preparare il modulo dalla scheda del paziente: Fiscal sostituisce solo i segnaposto tra doppie graffe con i dati che conosce.',
+              dettaglio:
+                'Impaginazione semplice: # titolo, ## sottotitolo, righe che iniziano con «- » per gli elenchi, **grassetto**, *corsivo*, --- per una riga di separazione. Fiscal non scrive e non controlla le clausole: il testo resta tuo.',
+            }}
+          >
+            <Field label="Testo per il modulo precompilato (facoltativo)">
+              <Textarea
+                className={s.testo}
+                value={testo}
+                maxLength={60000}
+                resize="vertical"
+                onChange={(_, d) => setTesto(d.value)}
+                placeholder={'# CONSENSO INFORMATO\n\nIl/La sottoscritto/a {{firmatario.nome_completo}}, C.F. {{firmatario.codice_fiscale}} …'}
+              />
+            </Field>
+          </ConAiuto>
+          {sconosciuti.length ? (
+            <MessageBar intent="warning">
+              <MessageBarBody>
+                Questi segnaposto Fiscal non li conosce e nel foglio diventerebbero righe vuote: {sconosciuti.map((k) => `{{${k}}}`).join(', ')}.
+              </MessageBarBody>
+            </MessageBar>
+          ) : null}
+          <Catalogo aggiungi={(k) => setTesto((x) => `${x}${x && !x.endsWith(' ') && !x.endsWith('\n') ? ' ' : ''}{{${k}}}`)} />
+        </>
+      ) : null}
       <Button
         appearance="primary"
         className={s.pulsante}
@@ -221,10 +332,19 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
         onClick={async () => {
           setInvio(true);
           try {
-            await caricaModello({ genere, tipo_consenso_id: genere === 'consenso' ? tipo : null, titolo, versione_testo: versione, in_vigore_dal: dal, file });
+            await caricaModello({
+              genere,
+              tipo_consenso_id: genere === 'consenso' ? tipo : null,
+              titolo,
+              versione_testo: versione,
+              in_vigore_dal: dal,
+              file,
+              testo: genere === 'consenso' ? testo : '',
+            });
             setTitolo('');
             setVersione('');
             setFile(null);
+            setTesto('');
             await props.dopo('Modello caricato.');
           } catch (e) {
             props.errore(/doppione/.test((e as Error).message) ? 'Questa versione esiste già.' : 'Non sono riuscito a caricare il modello: riprova.');

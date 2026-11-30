@@ -37,3 +37,6 @@ blob-report/
 
 # cartelle di lavoro degli agenti
 .claude/worktrees/
+
+# Materiale di riferimento con dati di terzi (fac-simile, documenti di colleghi): mai nel repository pubblico
+resources/
