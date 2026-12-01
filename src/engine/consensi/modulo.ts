@@ -1,6 +1,7 @@
 import { formattaEuro } from '../importi';
 import type { RegoleFatturazione } from '../regole/tipi';
 import { nascitaDaCodiceFiscale } from './paziente';
+import { valoriTariffe, type Tariffa } from './tariffe';
 
 /**
  * Modulo di consenso precompilato (specifica 005, US6, FR-019…FR-023).
@@ -38,6 +39,15 @@ export type Professionista = {
   iban?: string | null;
   albo_ordine?: string | null;
   albo_numero?: string | null;
+  // Specifica 016: dati dello studio (tutti facoltativi)
+  titolo?: string | null;
+  email?: string | null;
+  telefono?: string | null;
+  sito?: string | null;
+  studio_indirizzo?: string | null;
+  studio_cap?: string | null;
+  studio_comune?: string | null;
+  studio_provincia?: string | null;
 };
 
 export type RuoloModulo = 'in_proprio' | 'genitori' | 'tutore';
@@ -61,7 +71,9 @@ const PERSONE: { prefisso: string; chi: string }[] = [
   { prefisso: 'tutore', chi: 'Tutore o amministratore di sostegno (scritto al momento)' },
 ];
 
-export type VoceCatalogo = { chiave: string; gruppo: string; etichetta: string };
+/** Dove vale un segnaposto: nel modulo di consenso, nella carta intestata (016) o in entrambi (assente). */
+export type Uso = 'consenso' | 'documento';
+export type VoceCatalogo = { chiave: string; gruppo: string; etichetta: string; uso?: Uso };
 
 /** Segnaposto ammessi (FR-020), raggruppati come li mostra l'editor. */
 export const CATALOGO: VoceCatalogo[] = [
@@ -80,30 +92,55 @@ export const CATALOGO: VoceCatalogo[] = [
     ['iban', 'IBAN'],
     ['albo_ordine', 'Ordine (es. «del Lazio»)'],
     ['albo_numero', 'numero di iscrizione'],
+    ['titolo', 'titolo (es. «Dott.ssa»)'],
+    ['nome_con_titolo', 'titolo, nome e cognome'],
+    ['email', 'e-mail'],
+    ['telefono', 'telefono'],
+    ['sito', 'sito web'],
+    ['studio_completo', 'indirizzo dello studio (o quello fiscale)'],
   ].map(([c, e]) => ({ chiave: `professionista.${c}`, gruppo: 'Tu (dal profilo)', etichetta: e! })),
-  ...PERSONE.flatMap((p) => CAMPI_PERSONA.map((c) => ({ chiave: `${p.prefisso}.${c.campo}`, gruppo: p.chi, etichetta: c.etichetta }))),
-  { chiave: 'tutela.tribunale', gruppo: 'Nomina del tutore', etichetta: 'tribunale' },
-  { chiave: 'tutela.data_nomina', gruppo: 'Nomina del tutore', etichetta: 'data della nomina' },
+  ...PERSONE.flatMap((p) =>
+    CAMPI_PERSONA.map((c) => ({
+      chiave: `${p.prefisso}.${c.campo}`,
+      gruppo: p.chi,
+      etichetta: c.etichetta,
+      ...(p.prefisso === 'paziente' ? {} : { uso: 'consenso' as const }),
+    })),
+  ),
+  { chiave: 'tutela.tribunale', gruppo: 'Nomina del tutore', etichetta: 'tribunale', uso: 'consenso' },
+  { chiave: 'tutela.data_nomina', gruppo: 'Nomina del tutore', etichetta: 'data della nomina', uso: 'consenso' },
+  { chiave: 'tariffe.presenza', gruppo: 'Le tue tariffe (su una riga a sé)', etichetta: 'elenco delle tariffe in presenza' },
+  { chiave: 'tariffe.online', gruppo: 'Le tue tariffe (su una riga a sé)', etichetta: 'elenco delle tariffe online' },
+  { chiave: 'tariffe.tutte', gruppo: 'Le tue tariffe (su una riga a sé)', etichetta: 'elenco di tutte le tariffe' },
   { chiave: 'fattura.aliquota_integrativo', gruppo: 'Regole dell\'anno', etichetta: 'contributo integrativo ENPAP (es. 4%)' },
   { chiave: 'fattura.aliquota_iva', gruppo: 'Regole dell\'anno', etichetta: 'IVA ordinaria (es. 22%)' },
   { chiave: 'fattura.soglia_bollo', gruppo: 'Regole dell\'anno', etichetta: 'soglia del bollo (77,47 €)' },
   { chiave: 'fattura.importo_bollo', gruppo: 'Regole dell\'anno', etichetta: 'importo del bollo (2,00 €)' },
-  { chiave: 'firma.data', gruppo: 'Firma', etichetta: 'data della firma' },
-  { chiave: 'firma.luogo', gruppo: 'Firma', etichetta: 'luogo della firma' },
-  { chiave: 'casella.in_proprio', gruppo: 'Caselle', etichetta: '☒ se firma il paziente' },
-  { chiave: 'casella.genitori', gruppo: 'Caselle', etichetta: '☒ se firmano i genitori' },
-  { chiave: 'casella.tutore', gruppo: 'Caselle', etichetta: '☒ se firma il tutore' },
+  { chiave: 'firma.data', gruppo: 'Firma', etichetta: 'data della firma', uso: 'consenso' },
+  { chiave: 'firma.luogo', gruppo: 'Firma', etichetta: 'luogo della firma', uso: 'consenso' },
+  { chiave: 'casella.in_proprio', gruppo: 'Caselle', etichetta: '☒ se firma il paziente', uso: 'consenso' },
+  { chiave: 'casella.genitori', gruppo: 'Caselle', etichetta: '☒ se firmano i genitori', uso: 'consenso' },
+  { chiave: 'casella.tutore', gruppo: 'Caselle', etichetta: '☒ se firma il tutore', uso: 'consenso' },
+  { chiave: 'documento.data', gruppo: 'Documento', etichetta: 'data del documento', uso: 'documento' },
+  { chiave: 'documento.luogo', gruppo: 'Documento', etichetta: 'luogo (di solito il comune dello studio)', uso: 'documento' },
 ];
+
+/** Catalogo valido per un uso (consenso o carta intestata). */
+export const catalogoPer = (uso: Uso) => CATALOGO.filter((v) => !v.uso || v.uso === uso);
 
 const AMMESSI = new Set(CATALOGO.map((v) => v.chiave));
 const SEGNAPOSTO = /\{\{\s*([^{}]*?)\s*\}\}/g;
 
 export type Valori = Record<string, string | null | undefined>;
 
-/** Segnaposto non riconosciuti, nell'ordine in cui compaiono e senza doppioni. */
-export function segnapostoSconosciuti(testo: string): string[] {
+/**
+ * Segnaposto non riconosciuti, nell'ordine in cui compaiono e senza doppioni. Con `uso` conta anche come
+ * sconosciuto un segnaposto che esiste ma non vale lì (es. «firmatario» nella carta intestata).
+ */
+export function segnapostoSconosciuti(testo: string, uso?: Uso): string[] {
+  const ammessi = uso ? new Set(catalogoPer(uso).map((v) => v.chiave)) : AMMESSI;
   const visti = new Set<string>();
-  for (const m of testo.matchAll(SEGNAPOSTO)) if (!AMMESSI.has(m[1]!)) visti.add(m[1]!);
+  for (const m of testo.matchAll(SEGNAPOSTO)) if (!ammessi.has(m[1]!)) visti.add(m[1]!);
   return [...visti];
 }
 
@@ -151,13 +188,40 @@ function valoriPersona(prefisso: string, p: Persona | null | undefined, oggi: st
   };
 }
 
-function valoriProfessionista(p: Professionista): Valori {
+/** «Via Roma 1, 00100 Roma (RM)»; le parti mancanti si omettono. */
+export function indirizzoCompleto(indirizzo?: string | null, cap?: string | null, comune?: string | null, provincia?: string | null) {
+  const luogo = [pieno(cap), pieno(comune)].filter(Boolean).join(' ');
+  return (
+    [pieno(indirizzo), [luogo, pieno(provincia) ? `(${provincia!.trim()})` : ''].filter(Boolean).join(' ')].filter(Boolean).join(', ') ||
+    null
+  );
+}
+
+/** Indirizzo dello studio se compilato, altrimenti quello fiscale (specifica 016, FR-003). */
+export function studioCompleto(p: Professionista) {
+  return pieno(p.studio_indirizzo)
+    ? indirizzoCompleto(p.studio_indirizzo, p.studio_cap, p.studio_comune, p.studio_provincia)
+    : indirizzoCompleto(p.indirizzo, p.cap, p.comune, p.provincia);
+}
+
+/** Comune dello studio (o quello fiscale): luogo predefinito dei documenti. */
+export const comuneStudio = (p: Professionista) => (pieno(p.studio_indirizzo) ? pieno(p.studio_comune) : pieno(p.comune));
+
+/** Sito senza «https://» e senza barra finale, come si scrive su carta. */
+export const sitoLeggibile = (s?: string | null) => pieno(s)?.replace(/^https?:\/\//i, '').replace(/\/+$/, '') || null;
+
+export function valoriProfessionista(p: Professionista): Valori {
   const nomeCompleto = [pieno(p.nome), pieno(p.cognome)].filter(Boolean).join(' ') || null;
-  const luogo = [pieno(p.cap), pieno(p.comune)].filter(Boolean).join(' ');
-  const completo = [pieno(p.indirizzo), [luogo, pieno(p.provincia) ? `(${p.provincia!.trim()})` : ''].filter(Boolean).join(' ')]
-    .filter(Boolean)
-    .join(', ');
-  const v: Valori = { 'professionista.nome_completo': nomeCompleto, 'professionista.indirizzo_completo': completo || null };
+  const v: Valori = {
+    'professionista.nome_completo': nomeCompleto,
+    'professionista.indirizzo_completo': indirizzoCompleto(p.indirizzo, p.cap, p.comune, p.provincia),
+    'professionista.titolo': pieno(p.titolo),
+    'professionista.nome_con_titolo': [pieno(p.titolo), nomeCompleto].filter(Boolean).join(' ') || null,
+    'professionista.email': pieno(p.email),
+    'professionista.telefono': pieno(p.telefono),
+    'professionista.sito': sitoLeggibile(p.sito),
+    'professionista.studio_completo': studioCompleto(p),
+  };
   for (const k of ['nome', 'cognome', 'codice_fiscale', 'partita_iva', 'indirizzo', 'cap', 'comune', 'provincia', 'pec', 'iban', 'albo_ordine', 'albo_numero'] as const)
     v[`professionista.${k}`] = pieno(p[k]);
   return v;
@@ -172,6 +236,8 @@ export type InputModulo = {
   tutore?: Persona;
   tutela?: { tribunale?: string | null; data_nomina?: string | null };
   regole: Valori;
+  /** Listino dell'utente (specifica 016): solo per gli elenchi nel testo, mai per la fattura. */
+  tariffe?: Tariffa[];
   firma?: { data?: string | null; luogo?: string | null };
   /** Per il secolo della data di nascita dal codice fiscale. */
   oggi: string;
@@ -196,11 +262,34 @@ export function valoriModulo(i: InputModulo): Valori {
     'tutela.tribunale': i.ruolo === 'tutore' ? pieno(i.tutela?.tribunale) : null,
     'tutela.data_nomina': i.ruolo === 'tutore' ? dataIt(i.tutela?.data_nomina) : null,
     ...i.regole,
+    ...valoriTariffe(i.tariffe ?? []),
     'firma.data': dataIt(i.firma?.data),
     'firma.luogo': pieno(i.firma?.luogo),
     'casella.in_proprio': ruoloSi('in_proprio'),
     'casella.genitori': ruoloSi('genitori'),
     'casella.tutore': ruoloSi('tutore'),
+  };
+}
+
+export type InputDocumento = {
+  professionista: Professionista;
+  /** Assente per il foglio libero: i dati del paziente diventano righe vuote. */
+  paziente?: Persona | null;
+  regole: Valori;
+  tariffe?: Tariffa[];
+  documento?: { data?: string | null; luogo?: string | null };
+  oggi: string;
+};
+
+/** Valori per la carta intestata (specifica 016, FR-010…FR-016): niente firmatari né caselle. */
+export function valoriDocumento(i: InputDocumento): Valori {
+  return {
+    ...valoriProfessionista(i.professionista),
+    ...valoriPersona('paziente', i.paziente, i.oggi),
+    ...i.regole,
+    ...valoriTariffe(i.tariffe ?? []),
+    'documento.data': dataIt(i.documento?.data),
+    'documento.luogo': pieno(i.documento?.luogo) ?? comuneStudio(i.professionista),
   };
 }
 
