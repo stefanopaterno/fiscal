@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Implementata (2026-12-01)
 
 **Input**: User description: "I miei dati puoi aggiungerli nel sistema, tipo nei dati della partita IVA, perché poi mi servirà anche il modulo per fare le ricette su carta intestata; e poi fammi un'area per la gestione delle tariffe."
 

@@ -21,11 +21,11 @@ Validi nei modelli di consenso e nei modelli di carta intestata. Un segnaposto s
 | `{{tariffe.online}}` | tariffe attive con modalità `online` o `entrambe` |
 | `{{tariffe.tutte}}` | tutte le tariffe attive |
 
-Formato di ogni riga, nell'ordine scelto dall'utente:
+Formato di ogni riga, nell'ordine scelto dall'utente (la casella ☐ serve a barrare la prestazione concordata):
 
 ```text
-- Supporto psicologico individuale (50 minuti): 50 €
-- Tutoraggio specialistico per gli apprendimenti: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)
+- ☐ Supporto psicologico individuale (50 minuti): 50 €
+- ☐ Tutoraggio specialistico per gli apprendimenti: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)
 ```
 
 Importi in formato italiano (`52,50 €`, senza decimali se interi). La nota della tariffa, se presente, segue tra

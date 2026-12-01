@@ -3,7 +3,7 @@
  *
  * Le tariffe servono SOLO a scrivere l'elenco nel modulo di consenso (`{{tariffe.presenza}}`, `{{tariffe.online}}`,
  * `{{tariffe.tutte}}`): non entrano in fattura né in alcun calcolo fiscale (FR-008). Ogni elenco è fatto di righe
- * «- …» che l'impaginazione leggera trasforma in un elenco puntato.
+ * «- ☐ …» che l'impaginazione leggera trasforma in un elenco puntato con una casella da barrare.
  */
 
 export type Modalita = 'presenza' | 'online' | 'entrambe';
@@ -36,11 +36,14 @@ export function importoTariffa(centesimi: number): string {
     .replace(/[  ]/g, ' ');
 }
 
-/** Una riga dell'elenco: «- Nome (50 minuti): 50 € (descrizione; nota IVA)». */
+/**
+ * Una riga dell'elenco: «- ☐ Nome (50 minuti): 50 € (descrizione; nota IVA)». La casella serve al paziente per
+ * barrare la prestazione concordata (pattuizione del compenso, L. 124/2017).
+ */
 export function rigaTariffa(t: Tariffa): string {
   const durata = t.durata_minuti ? ` (${t.durata_minuti} minuti)` : '';
   const extra = [t.descrizione?.trim() || null, t.sanitaria ? null : NOTA_NON_SANITARIA].filter(Boolean);
-  return `- ${t.nome.trim()}${durata}: ${importoTariffa(t.importo_centesimi)}${extra.length ? ` (${extra.join('; ')})` : ''}`;
+  return `- ☐ ${t.nome.trim()}${durata}: ${importoTariffa(t.importo_centesimi)}${extra.length ? ` (${extra.join('; ')})` : ''}`;
 }
 
 const attive = (tariffe: Tariffa[], vale: (m: Modalita) => boolean) =>

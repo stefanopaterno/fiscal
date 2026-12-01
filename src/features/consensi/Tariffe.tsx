@@ -377,7 +377,7 @@ export function Tariffe() {
   );
 }
 
-/** La riga come la scriverà il consenso, dallo stesso motore (senza il trattino dell'elenco). */
+/** La riga come la scriverà il consenso, dallo stesso motore (senza trattino e casella dell'elenco). */
 function anteprima(m: Modulo): string {
   return rigaTariffa({
     nome: m.nome,
@@ -388,5 +388,5 @@ function anteprima(m: Modulo): string {
     descrizione: m.descrizione,
     ordine: 0,
     archiviata: false,
-  }).slice(2);
+  }).slice(4);
 }

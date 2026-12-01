@@ -38,7 +38,7 @@ describe('intestazione', () => {
   });
 
   it('senza indirizzo dello studio usa quello fiscale', () => {
-    const { studio_indirizzo: _, ...senza } = completo;
+    const senza = { ...completo, studio_indirizzo: null };
     expect(intestazione(senza).righe[1]).toBe('Via Roma 1, 00100 Roma (RM)');
   });
 });

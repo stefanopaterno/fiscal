@@ -15,18 +15,18 @@ const listino: Tariffa[] = [
 ];
 
 describe('riga di una tariffa', () => {
-  it('nome, durata e importo intero senza decimali', () => {
-    expect(rigaTariffa(listino[1]!)).toBe('- Individuale (50 minuti): 50 €');
+  it('casella da barrare, nome, durata e importo intero senza decimali', () => {
+    expect(rigaTariffa(listino[1]!)).toBe('- ☐ Individuale (50 minuti): 50 €');
   });
   it('importo con centesimi in formato italiano', () => {
-    expect(rigaTariffa(listino[2]!)).toBe('- Online breve: 45,50 €');
+    expect(rigaTariffa(listino[2]!)).toBe('- ☐ Online breve: 45,50 €');
   });
   it('le non sanitarie dicono che sono soggette a IVA', () => {
-    expect(rigaTariffa(listino[3]!)).toBe('- Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
+    expect(rigaTariffa(listino[3]!)).toBe('- ☐ Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
   });
   it('la descrizione segue tra parentesi', () => {
     expect(rigaTariffa(t({ nome: 'Gruppo', importo_centesimi: 120000, descrizione: 'percorso di 8 incontri' })))
-      .toBe('- Gruppo: 1.200 € (percorso di 8 incontri)');
+      .toBe('- ☐ Gruppo: 1.200 € (percorso di 8 incontri)');
   });
 });
 
@@ -34,11 +34,11 @@ describe('elenchi per modalità', () => {
   const v = valoriTariffe(listino);
   it('in presenza: presenza ed entrambe, nell\'ordine, senza archiviate', () => {
     expect(v['tariffe.presenza']).toBe(
-      '- Individuale (50 minuti): 50 €\n- Coppia: 70 €\n- Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
+      '- ☐ Individuale (50 minuti): 50 €\n- ☐ Coppia: 70 €\n- ☐ Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
   });
   it('online: online ed entrambe', () => {
     expect(v['tariffe.online']).toBe(
-      '- Individuale (50 minuti): 50 €\n- Online breve: 45,50 €\n- Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
+      '- ☐ Individuale (50 minuti): 50 €\n- ☐ Online breve: 45,50 €\n- ☐ Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)');
   });
   it('tutte: tutte le attive', () => {
     expect(v['tariffe.tutte']!.split('\n')).toHaveLength(4);

@@ -79,8 +79,8 @@ test('tariffe nel consenso e attestazione su carta intestata senza conservare il
   await page.goto(`/app/consensi/modulo/?paziente=${paziente}`);
   const consenso = page.getByRole('article', { name: 'Modulo di consenso da stampare' });
   await expect(consenso.getByRole('listitem')).toHaveText([
-    'Seduta individuale (50 minuti): 50 €',
-    'Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)',
+    '☐ Seduta individuale (50 minuti): 50 €',
+    '☐ Tutoraggio: 30 € (soggetta a IVA, non detraibile come spesa sanitaria)',
   ]);
   await expect(consenso).toContainText('Contatti: studio@example.test');
 

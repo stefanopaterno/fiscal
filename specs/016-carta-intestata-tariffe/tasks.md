@@ -58,8 +58,8 @@
 
 - [X] T021 [P] Test e2e `tests/e2e/carta-intestata.spec.ts` (studio, tariffe, documento senza conservazione)
 - [X] T022 [P] Tappa nel tour `src/features/tour/Tour.tsx` e guida in `src/features/aiuto/guide.ts`
-- [ ] T023 Script privato `resources/consenso-informato/carica-016.sql` (tariffe provvisorie, modelli iniziali di carta intestata, consensi v1.1 con `{{tariffe.*}}` e contatti), provato in locale; NON nel repository
-- [ ] T024 Verifica finale: `npx tsc --noEmit`, Vitest, pgTAP, e2e; aggiornare stato della spec
+- [X] T023 Script privato `resources/consenso-informato/carica-016.sql` (tariffe provvisorie, modelli iniziali di carta intestata, consensi v1.1 con `{{tariffe.*}}` e contatti), provato in locale; NON nel repository
+- [X] T024 Verifica finale: `npx tsc --noEmit`, Vitest, pgTAP, e2e; aggiornare stato della spec
 
 ## Dependencies
 

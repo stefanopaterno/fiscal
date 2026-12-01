@@ -37,7 +37,7 @@ test('configuro la partita IVA e divento pronto a fatturare', async ({ page }) =
   await page.getByLabel(/^Codice fiscale/).fill(CF.toLowerCase());
   await page.getByLabel(/^Numero di partita IVA/).fill('12345678903');
   await page.getByLabel(/^Data di inizio attività/).fill('2027-01-02');
-  await page.getByLabel(/^Indirizzo/).fill('Via Roma 1');
+  await page.getByRole('textbox', { name: 'Indirizzo', exact: true }).fill('Via Roma 1');
   await page.getByLabel(/^CAP/).fill('00100');
   await page.getByLabel(/^Comune/).fill('Roma');
   await page.getByLabel(/^Provincia/).fill('rm');
