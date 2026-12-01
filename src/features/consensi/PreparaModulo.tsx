@@ -3,8 +3,8 @@
 import { Button, makeStyles, MessageBar, MessageBarBody, Spinner, Text, Title2, tokens } from '@fluentui/react-components';
 import { ArrowLeft20Regular, Print20Regular } from '@fluentui/react-icons';
 import { useRouter } from 'next/navigation';
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { blocchi, comuneStudio, compila, datiDaRegole, valoriModulo, type Pezzo, type Persona, type RuoloModulo, type Valori } from '@/engine/consensi/modulo';
+import { useEffect, useMemo, useState } from 'react';
+import { blocchi, comuneStudio, compila, datiDaRegole, valoriModulo, type Persona, type RuoloModulo, type Valori } from '@/engine/consensi/modulo';
 import { eta, nascitaDaCodiceFiscale } from '@/engine/consensi/paziente';
 import { regolePerAnno } from '@/engine/regole';
 import { leggiProfilo, type Cliente } from '@/features/fatturazione/dati';
@@ -12,6 +12,7 @@ import { oggiIso } from '@/lib/oggi';
 import { CampoData, CampoScelta, CampoTesto, Collegamento, Griglia, Scheda } from '@/ui/Moduli';
 import { leggiQuadro, registraModuloPreparato, type Modello } from './dati';
 import { leggiTariffe, type RigaTariffa } from './dati-carta';
+import { FoglioA4, personaDaCliente } from './FoglioA4';
 
 /**
  * Modulo di consenso precompilato (specifica 005, US6, FR-019…FR-025). Il testo è dell'utente (FR-009): Fiscal
@@ -41,55 +42,9 @@ const useStili = makeStyles({
   },
   comandi: { display: 'flex', gap: tokens.spacingHorizontalM, flexWrap: 'wrap' },
   pulsante: { minHeight: '44px' },
-  foglio: {
-    backgroundColor: 'white',
-    color: '#1a1a1a',
-    maxWidth: '210mm',
-    width: '100%',
-    minHeight: '297mm',
-    margin: '0 auto',
-    padding: '18mm 18mm',
-    boxSizing: 'border-box',
-    fontFamily: 'Georgia, "Times New Roman", serif',
-    fontSize: '10.5pt',
-    lineHeight: 1.5,
-    boxShadow: tokens.shadow16,
-    overflowWrap: 'anywhere',
-    '@media (max-width: 600px)': { padding: '8mm 6mm', minHeight: 'auto' },
-    '@media print': { boxShadow: 'none', padding: 0, minHeight: 'auto', maxWidth: 'none' },
-  },
-  h1: { fontSize: '13pt', fontWeight: 700, margin: '5mm 0 3mm', textAlign: 'center' },
-  h2: { fontSize: '11pt', fontWeight: 700, margin: '5mm 0 2mm', breakAfter: 'avoid' },
-  h3: { fontSize: '10.5pt', fontWeight: 700, margin: '4mm 0 1.5mm', breakAfter: 'avoid' },
-  p: { margin: '0 0 2.5mm', textAlign: 'justify' },
-  ul: { margin: '0 0 2.5mm', paddingLeft: '6mm' },
-  hr: { border: 0, borderTop: '0.75pt solid #999', margin: '4mm 0' },
 });
 
 const vuota = (): Persona => ({ nome_completo: '', codice_fiscale: '', luogo_nascita: '', indirizzo: '', comune: '' });
-
-function personaDaCliente(c: Cliente): Persona {
-  return {
-    nome_completo: [c.nome, c.cognome].filter(Boolean).join(' '),
-    codice_fiscale: c.codice_fiscale,
-    luogo_nascita: c.luogo_nascita ?? null,
-    indirizzo: c.indirizzo,
-    comune: c.comune ? `${c.comune}${c.provincia ? ` (${c.provincia})` : ''}` : null,
-  };
-}
-
-function Righe({ pezzi }: { pezzi: Pezzo[] }) {
-  return (
-    <>
-      {pezzi.map((p, i) => {
-        let n: ReactNode = p.testo;
-        if (p.corsivo) n = <em>{n}</em>;
-        if (p.grassetto) n = <strong>{n}</strong>;
-        return <Fragment key={i}>{n}</Fragment>;
-      })}
-    </>
-  );
-}
 
 export function PreparaModulo({ pazienteId }: { pazienteId: string }) {
   const s = useStili();
@@ -259,31 +214,7 @@ export function PreparaModulo({ pazienteId }: { pazienteId: string }) {
       </div>
 
       {risultato ? (
-        <article className={s.foglio} aria-label="Modulo di consenso da stampare">
-          {risultato.blocchi.map((b, i) => {
-            if (b.tipo === 'riga') return <hr key={i} className={s.hr} />;
-            if (b.tipo === 'titolo') {
-              const C = b.livello === 1 ? 'h1' : b.livello === 2 ? 'h2' : 'h3';
-              return <C key={i} className={b.livello === 1 ? s.h1 : b.livello === 2 ? s.h2 : s.h3}><Righe pezzi={b.pezzi} /></C>;
-            }
-            if (b.tipo === 'elenco')
-              return (
-                <ul key={i} className={s.ul}>
-                  {b.voci.map((v, j) => <li key={j}><Righe pezzi={v} /></li>)}
-                </ul>
-              );
-            return (
-              <p key={i} className={s.p}>
-                {b.righe.map((r, j) => (
-                  <Fragment key={j}>
-                    {j ? <br /> : null}
-                    <Righe pezzi={r} />
-                  </Fragment>
-                ))}
-              </p>
-            );
-          })}
-        </article>
+        <FoglioA4 blocchi={risultato.blocchi} etichetta="Modulo di consenso da stampare" />
       ) : null}
     </div>
   );

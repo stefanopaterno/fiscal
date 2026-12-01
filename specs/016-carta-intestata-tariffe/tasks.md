@@ -43,9 +43,9 @@
 
 - [X] T014 [P] [US3] Test Vitest in `tests/unit/consensi-intestazione.test.ts`: righe dell'intestazione (nome con titolo, Albo, studio, contatti, P.IVA) con campi mancanti omessi
 - [X] T015 [US3] Motore `src/engine/consensi/intestazione.ts`
-- [ ] T016 [US3] Estrarre il foglio A4 in `src/features/consensi/FoglioA4.tsx` (intestazione ripetuta in stampa con `thead`, numero di pagina con `@page`) e usarlo in `src/features/consensi/PreparaModulo.tsx`
-- [ ] T017 [US3] Pagina `app/consensi/documento/page.tsx` e `src/features/consensi/PreparaDocumento.tsx` (scelta modello, data e luogo, testo modificabile solo in memoria, evento `documento_preparato` alla stampa)
-- [ ] T018 [US3] Pulsante «Documento su carta intestata» (solo persone fisiche) ed etichetta evento con titolo del modello in `src/features/consensi/SchedaConsensi.tsx`; funzione evento in `src/features/consensi/dati.ts`
+- [X] T016 [US3] Estrarre il foglio A4 in `src/features/consensi/FoglioA4.tsx` (intestazione ripetuta in stampa con `thead`, numero di pagina con `@page`) e usarlo in `src/features/consensi/PreparaModulo.tsx`
+- [X] T017 [US3] Pagina `app/consensi/documento/page.tsx` e `src/features/consensi/PreparaDocumento.tsx` (scelta modello, data e luogo, testo modificabile solo in memoria, evento `documento_preparato` alla stampa)
+- [X] T018 [US3] Pulsante «Documento su carta intestata» (solo persone fisiche) ed etichetta evento con titolo del modello in `src/features/consensi/SchedaConsensi.tsx`; funzione evento in `src/features/consensi/dati.ts`
 
 ## Phase 6: User Story 4 — Modelli di carta intestata (P3)
 

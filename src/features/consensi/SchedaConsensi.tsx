@@ -14,6 +14,7 @@ import {
 import { Add20Regular, Delete20Regular, DocumentText20Regular } from '@fluentui/react-icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { leggiModelliDocumento } from './dati-carta';
 import { eta, nascitaDaCodiceFiscale } from '@/engine/consensi/paziente';
 import { completezza, ETICHETTE_STATO, type RuoloFirmatario } from '@/engine/consensi/stato';
 import { dataItaliana } from '@/features/fatturazione/DettaglioFattura';
@@ -91,6 +92,7 @@ const AZIONI: Record<string, string> = {
   nome_mostrato: 'Nomi mostrati',
   modello_caricato: 'Modello caricato',
   modulo_preparato: 'Modulo preparato per la firma',
+  documento_preparato: 'Documento su carta intestata preparato',
 };
 
 export function SchedaConsensi() {
@@ -99,6 +101,13 @@ export function SchedaConsensi() {
   const router = useRouter();
   const [quadro, setQuadro] = useState<Quadro | null>(null);
   const [eventi, setEventi] = useState<Evento[]>([]);
+  // titoli dei modelli di carta intestata, per il registro (specifica 016): il testo del documento non c'è mai
+  const [titoliModelli, setTitoliModelli] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    leggiModelliDocumento()
+      .then((m) => setTitoliModelli(new Map(m.map((x) => [x.id, x.titolo]))))
+      .catch(() => undefined);
+  }, []);
   const [errore, setErrore] = useState<string | null>(null);
   const [esito, setEsito] = useState<string | null>(null);
 
@@ -177,6 +186,21 @@ export function SchedaConsensi() {
           Prepara il modulo da firmare
         </Button>
       </ConAiuto>
+      <ConAiuto
+        aiuto={{
+          argomento: 'carta intestata',
+          testo: 'Attestazioni, certificati, relazioni, indicazioni e invii su carta intestata, con i dati del paziente già scritti.',
+          perche: 'Il testo che scrivi non resta in Fiscal: lo stampi o lo salvi in PDF sul tuo dispositivo. Qui resta solo la data e il nome del modello.',
+        }}
+      >
+        <Button
+          className={s.pulsante}
+          icon={<DocumentText20Regular />}
+          onClick={() => router.push(`/consensi/documento/?paziente=${paziente.id}`)}
+        >
+          Documento su carta intestata
+        </Button>
+      </ConAiuto>
       <NuovoConsenso
         quadro={quadro}
         pazienteId={paziente.id}
@@ -216,6 +240,7 @@ export function SchedaConsensi() {
             <li key={e.id}>
               <Text size={200}>
                 {new Date(e.avvenuto_il).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })} · {AZIONI[e.azione] ?? e.azione}
+                {e.modello_documento_id && titoliModelli.get(e.modello_documento_id) ? `: ${titoliModelli.get(e.modello_documento_id)}` : ''}
               </Text>
             </li>
           ))}
