@@ -51,8 +51,8 @@
 
 **Goal**: creare e archiviare modelli. **Independent test**: segnaposto sconosciuto segnalato.
 
-- [ ] T019 [US4] Accesso ai dati dei modelli in `src/features/consensi/dati.ts` (data-model.md `modelli_documento.titolo`, `.categoria`, `.testo`, `.con_paziente`)
-- [ ] T020 [US4] Pagina `app/consensi/carta-intestata/page.tsx` e `src/features/consensi/ModelliDocumento.tsx` (per categoria, editor con catalogo, segnaposto non disponibili segnalati, foglio libero) e collegamento in `src/features/consensi/Consensi.tsx`
+- [X] T019 [US4] Accesso ai dati dei modelli in `src/features/consensi/dati.ts` (data-model.md `modelli_documento.titolo`, `.categoria`, `.testo`, `.con_paziente`)
+- [X] T020 [US4] Pagina `app/consensi/carta-intestata/page.tsx` e `src/features/consensi/ModelliDocumento.tsx` (per categoria, editor con catalogo, segnaposto non disponibili segnalati, foglio libero) e collegamento in `src/features/consensi/Consensi.tsx`
 
 ## Phase 7: Polish
 
