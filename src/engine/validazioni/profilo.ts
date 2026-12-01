@@ -19,7 +19,23 @@ export type DatiProfilo = {
   pec?: string | null;
   codice_destinatario?: string | null;
   iban?: string | null;
+  // Specifica 016: dati dello studio (facoltativi, solo controlli di forma)
+  titolo?: string | null;
+  email?: string | null;
+  telefono?: string | null;
+  sito?: string | null;
+  studio_indirizzo?: string | null;
+  studio_cap?: string | null;
+  studio_comune?: string | null;
+  studio_provincia?: string | null;
 };
+
+/** Il sito si salva sempre con il protocollo (il database lo richiede); vuoto → null. */
+export function sitoDaSalvare(valore: string | null | undefined): string | null {
+  const v = (valore ?? '').trim();
+  if (!v) return null;
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+}
 
 export type EsitoProfilo = {
   pronto: boolean;
@@ -75,6 +91,15 @@ export function controllaProfilo(p: DatiProfilo, numeroAttivita: number): EsitoP
     errori.iban = "L'IBAN non è corretto: controlla di averlo copiato tutto (in Italia sono 27 caratteri).";
   if (pieno(p.pec) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.pec.trim()))
     errori.pec = "L'indirizzo PEC non sembra un'e-mail.";
+  if (pieno(p.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim()))
+    errori.email = "L'indirizzo e-mail non sembra corretto (es. nome@studio.it).";
+  if (pieno(p.telefono) && !/^\+?[0-9][0-9 ./-]{5,19}$/.test(p.telefono.trim()))
+    errori.telefono = 'Scrivi solo numeri, eventualmente con + davanti, spazi o trattini (es. +39 333 1234567).';
+  if (pieno(p.sito) && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(p.sito.trim()))
+    errori.sito = 'Il sito non sembra corretto (es. www.studio.it).';
+  if (pieno(p.studio_cap) && !/^\d{5}$/.test(p.studio_cap.trim())) errori.studio_cap = 'Il CAP è fatto di 5 cifre.';
+  if (pieno(p.studio_provincia) && !/^[A-Za-z]{2}$/.test(p.studio_provincia.trim()))
+    errori.studio_provincia = 'Scrivi la sigla della provincia, 2 lettere (es. RM).';
 
   return { pronto: mancanti.length === 0 && Object.keys(errori).length === 0, mancanti, errori };
 }

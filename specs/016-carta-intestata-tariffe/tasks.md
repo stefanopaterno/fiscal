@@ -23,9 +23,9 @@
 
 **Goal**: titolo, contatti e studio nel profilo e nei moduli. **Independent test**: consenso preparato senza righe vuote nei dati del professionista.
 
-- [ ] T006 [US1] Campi nuovi in `src/features/fatturazione/dati.ts` (tipo `Profilo`, lettura, salvataggio, validazione: data-model.md `profilo_professionale.email`, `.telefono`, `.sito` con `https://` aggiunto se manca, `.studio_cap`, `.studio_provincia`)
-- [ ] T007 [US1] Sezione «Studio e contatti» con aiuti «?» in `src/features/fatturazione/ConfigurazioneAttivita.tsx`
-- [ ] T008 [US1] Passare i campi nuovi al motore in `src/features/consensi/PreparaModulo.tsx`
+- [X] T006 [US1] Campi nuovi in `src/features/fatturazione/dati.ts` (tipo `Profilo`, lettura, salvataggio, validazione: data-model.md `profilo_professionale.email`, `.telefono`, `.sito` con `https://` aggiunto se manca, `.studio_cap`, `.studio_provincia`)
+- [X] T007 [US1] Sezione «Studio e contatti» con aiuti «?» in `src/features/fatturazione/ConfigurazioneAttivita.tsx`
+- [X] T008 [US1] Passare i campi nuovi al motore in `src/features/consensi/PreparaModulo.tsx`
 
 ## Phase 4: User Story 2 — Listino tariffe nel consenso (P1)
 

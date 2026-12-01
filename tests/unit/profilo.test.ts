@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { controllaProfilo, ibanValido, type DatiProfilo } from '@/engine/validazioni/profilo';
+import { controllaProfilo, ibanValido, sitoDaSalvare, type DatiProfilo } from '@/engine/validazioni/profilo';
 
 // T011 (003, FR-001, FR-002): dati obbligatori mancanti e controlli di forma della configurazione.
 // Codici fiscali e IBAN di esempio costruiti a pezzi per non farli scambiare per dati veri dalla scansione.
@@ -82,5 +82,31 @@ describe('ibanValido', () => {
     expect(ibanValido(IBAN.replace(/(.{4})/g, '$1 '))).toBe(true);
     expect(ibanValido(IBAN.replace('60', '61'))).toBe(false);
     expect(ibanValido('IT60')).toBe(false);
+  });
+});
+
+// Specifica 016 (FR-002): controlli di forma dei dati dello studio; non rendono obbligatorio nulla.
+describe('dati dello studio', () => {
+  it('campi vuoti: nessun errore e nessun nuovo obbligatorio', () => {
+    expect(controllaProfilo({}, 1).errori).toEqual({});
+  });
+  it('e-mail, telefono, sito, CAP e provincia dello studio scritti male', () => {
+    const e = controllaProfilo(
+      { email: 'studio', telefono: 'abc', sito: 'non un sito', studio_cap: '12', studio_provincia: 'Roma' },
+      1,
+    ).errori;
+    expect(Object.keys(e).sort()).toEqual(['email', 'sito', 'studio_cap', 'studio_provincia', 'telefono']);
+  });
+  it('forme corrette', () => {
+    const e = controllaProfilo(
+      { email: 'a@b.it', telefono: '+39 06 1234567', sito: 'www.example.it', studio_cap: '00195', studio_provincia: 'rm' },
+      1,
+    ).errori;
+    expect(e).toEqual({});
+  });
+  it('il sito senza https:// lo aggiunge Fiscal', () => {
+    expect(sitoDaSalvare('www.example.it')).toBe('https://www.example.it');
+    expect(sitoDaSalvare('http://example.it')).toBe('http://example.it');
+    expect(sitoDaSalvare('  ')).toBe(null);
   });
 });

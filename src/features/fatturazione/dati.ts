@@ -31,6 +31,15 @@ export type Profilo = Metadati & {
   integrativo_compreso: boolean;
   gia_incassata_predefinita: boolean;
   soglia_attenzione_imponibile: number;
+  // Specifica 016: dati dello studio (data-model.md, profilo_professionale.*)
+  titolo?: string | null;
+  email?: string | null;
+  telefono?: string | null;
+  sito?: string | null;
+  studio_indirizzo?: string | null;
+  studio_cap?: string | null;
+  studio_comune?: string | null;
+  studio_provincia?: string | null;
 };
 
 export type NaturaIva = 'esente_sanitaria' | 'imponibile';
