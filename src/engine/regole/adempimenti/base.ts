@@ -22,7 +22,7 @@ const BASE: Omit<RegoleAdempimenti, 'anno'> = {
   },
   naturaEsente: {
     valore: 'N4',
-    fonte: 'Specifiche tecniche della fattura elettronica (FatturaPA): natura N4 «esenti» per le operazioni dell\'art. 10 DPR 633/1972',
+    fonte: 'Specifiche tecniche della fattura elettronica (FatturaPA): natura N4 «esenti» per le operazioni esenti (art. 10 DPR 633/1972, dal 2027 art. 37 D.Lgs. 10/2026)',
     stato: 'verificata',
   },
   giorniIscrizioneEnpap: {

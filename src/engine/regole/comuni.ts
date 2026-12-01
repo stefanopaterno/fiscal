@@ -32,9 +32,22 @@ export const INTEGRATIVO_FUORI_RITENUTA: Regola<boolean> = {
   stato: 'verificata',
 };
 
+/** Diciture fino al 2026: esenzione con il riferimento al DPR 633/1972. */
 export const DICITURE: RegoleFatturazione['diciture'] = {
   esenzione: "Operazione esente da IVA ai sensi dell'art. 10, comma 1, n. 18 del DPR 633/1972",
   bollo: "Imposta di bollo di 2,00 € ai sensi dell'art. 13 della Tariffa allegata al DPR 642/1972",
   opposizioneSts:
     'Opposizione del paziente alla trasmissione dei dati al Sistema Tessera Sanitaria (art. 3 DM 31/07/2015)',
+};
+
+/**
+ * Diciture dal 2027: il Testo unico IVA (D.Lgs. 19 gennaio 2026, n. 10) si applica dal 1° gennaio 2027 (art. 171) e
+ * abroga l'art. 10 DPR 633/1972 (art. 170). L'esenzione delle prestazioni sanitarie è ora all'art. 37, comma 1,
+ * lett. t), senza cambiamenti di sostanza (requisito oggettivo di diagnosi, cura e riabilitazione + professione
+ * vigilata; psicologi: DM 17/05/2002). Verifica del 30/11/2026 su testo dell'art. 37 (Normattiva via miolegale.it) e
+ * commenti concordi sulla decorrenza. Bollo e Tessera Sanitaria non dipendono dalla legge IVA: invariati.
+ */
+export const DICITURE_TESTO_UNICO_IVA: RegoleFatturazione['diciture'] = {
+  ...DICITURE,
+  esenzione: "Operazione esente da IVA ai sensi dell'art. 37, comma 1, lett. t) del D.Lgs. 10/2026",
 };

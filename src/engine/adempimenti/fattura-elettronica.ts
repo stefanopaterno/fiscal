@@ -1,3 +1,4 @@
+import { regolePerAnno } from '../regole';
 /**
  * Riepilogo dei dati della fattura elettronica (specifica 003, FR-015, research R-08): testo da copiare
  * nel programma di fatturazione elettronica (per esempio quello gratuito dell'Agenzia delle Entrate).
@@ -52,6 +53,15 @@ export type DatiFatturaElettronica = {
 const euro = (c: number) => (c / 100).toFixed(2);
 const data = (iso: string) => iso;
 
+/** Riferimento dell'esenzione preso dalle regole dell'anno (fino al 2026 art. 10 DPR 633/72, dal 2027 art. 37 D.Lgs. 10/2026). */
+function esenzione(f: { anno: number; data: string }): string {
+  try {
+    return regolePerAnno(f.anno, f.data).diciture.esenzione;
+  } catch {
+    return 'operazione esente da IVA';
+  }
+}
+
 export function riepilogoFatturaElettronica(f: DatiFatturaElettronica): string {
   const p = f.professionista;
   const c = f.cliente;
@@ -84,7 +94,7 @@ export function riepilogoFatturaElettronica(f: DatiFatturaElettronica): string {
   f.righe.forEach((r, i) =>
     righe.push(
       `${i + 1}. ${r.descrizione} — quantità ${r.quantita} — prezzo ${euro(r.compenso)} — ` +
-        (r.natura === 'imponibile' ? 'IVA 22%' : 'IVA 0% natura N4 (esente art. 10 n. 18 DPR 633/72)'),
+        (r.natura === 'imponibile' ? 'IVA 22%' : `IVA 0% natura N4 — ${esenzione(f)}`),
     ),
   );
   righe.push('');

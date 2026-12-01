@@ -704,7 +704,7 @@ function ElencoAttivita(props: { attivita: Attivita[]; onCambia: (a: Attivita[])
                 argomento: "IVA dell'attività",
                 testo:
                   "Le prestazioni sanitarie dello psicologo (diagnosi, sostegno, psicoterapia) sono senza IVA. Le altre attività, come la formazione o le consulenze alle aziende, di solito hanno l'IVA al 22%.",
-                daDove: 'DPR 633/1972, art. 10, n. 18 (esenzione delle prestazioni sanitarie).',
+                daDove: 'Esenzione delle prestazioni sanitarie: fino al 2026 DPR 633/1972, art. 10, n. 18; dal 2027 D.Lgs. 10/2026 (Testo unico IVA), art. 37, comma 1, lett. t).',
               }}
             />
             <CampoScelta

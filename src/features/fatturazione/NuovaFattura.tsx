@@ -537,7 +537,7 @@ export function NuovaFattura(props: { id: string | null; clienteIniziale: string
                     argomento: 'IVA della prestazione',
                     testo:
                       "Le prestazioni sanitarie (colloqui, sostegno, psicoterapia, valutazioni a scopo di cura) sono senza IVA. Formazione, supervisione ad aziende, consulenze non sanitarie hanno l'IVA al 22%.",
-                    daDove: 'DPR 633/1972, art. 10, n. 18.',
+                    daDove: 'Fino al 2026: DPR 633/1972, art. 10, n. 18. Dal 2027: D.Lgs. 10/2026 (Testo unico IVA), art. 37, comma 1, lett. t).',
                   }}
                 />
               </Griglia>

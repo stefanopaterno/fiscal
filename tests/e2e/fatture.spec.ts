@@ -81,7 +81,7 @@ test('emetto una fattura per una seduta, la stampo e la numerazione prosegue', a
   const foglio = page.getByRole('article', { name: 'Fattura n. 1/2027' });
   await expect(foglio).toContainText('P.IVA 12345678903');
   await expect(foglio).toContainText(`C.F. ${CF}`);
-  await expect(foglio).toContainText('art. 10, comma 1, n. 18 del DPR 633/1972');
+  await expect(foglio).toContainText('art. 37, comma 1, lett. t) del D.Lgs. 10/2026');
   await expect(foglio).toContainText('Imposta di bollo di 2,00 €');
   await expect(foglio).toContainText('85,20 €');
 

@@ -302,7 +302,7 @@ export function StampaFattura({ id }: { id: string }) {
               </>
             ) : null}
             {f.importo_esente > 0 ? (
-              <Riga etichetta="Esente IVA (art. 10 n. 18)" valore={euro(f.importo_esente)} s={s} />
+              <Riga etichetta="Esente IVA" valore={euro(f.importo_esente)} s={s} />
             ) : null}
             {f.bollo > 0 && f.bollo_addebitato ? (
               <Riga etichetta="Imposta di bollo" valore={euro(f.bollo)} s={s} />

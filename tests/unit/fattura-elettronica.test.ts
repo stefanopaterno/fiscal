@@ -31,6 +31,8 @@ describe('riepilogoFatturaElettronica', () => {
   it('contiene tipo, natura N4, bollo virtuale, ritenuta RT01 e totali', () => {
     expect(testo).toContain('TD01');
     expect(testo).toContain('natura N4');
+    expect(testo).toContain('art. 37, comma 1, lett. t) del D.Lgs. 10/2026'); // Testo unico IVA dal 2027
+    expect(testo).not.toContain('633/72');
     expect(testo).toContain('RF01');
     expect(testo).toContain('Bollo virtuale: SI — importo 2.00');
     expect(testo).toContain('RT01');
