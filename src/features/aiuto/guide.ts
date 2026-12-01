@@ -98,6 +98,18 @@ export const GUIDE: Guida[] = [
     ],
   },
   {
+    id: 'carta-intestata',
+    titolo: 'Tariffe e carta intestata',
+    perche: 'Le tariffe le scrivi una volta sola e i documenti per i pazienti escono con la tua intestazione, senza riscrivere i dati.',
+    passi: [
+      { titolo: 'I dati dello studio', cosa: 'In Impostazioni → Attività compila «Studio e contatti»: titolo, e-mail, telefono, sito e, se diverso, l\'indirizzo dello studio.', controlla: 'Il titolo decide anche se sotto il nome compare Psicologa o Psicologo.', href: '/impostazioni/attivita/', pagina: 'Attività' },
+      { titolo: 'Le tariffe', cosa: 'In Consensi → Tariffe aggiungi le prestazioni con prezzo, durata e dove valgono.', controlla: 'Le tariffe compaiono solo nel consenso: le fatture non cambiano.', href: '/consensi/tariffe/', pagina: 'Tariffe' },
+      { titolo: 'Nel consenso', cosa: 'Nel testo del modello di consenso scrivi su una riga da sola {{tariffe.presenza}} o {{tariffe.online}}.', controlla: 'Cambi un prezzo e i consensi preparati dopo sono già aggiornati.', href: '/consensi/modelli/', pagina: 'Tipi e modelli' },
+      { titolo: 'I modelli di documento', cosa: 'In Consensi → Carta intestata scrivi i tuoi modelli: attestazioni, certificati, relazioni, invii.', controlla: 'Nel modello niente dati di pazienti: li mette Fiscal con i segnaposto.', href: '/consensi/carta-intestata/', pagina: 'Carta intestata' },
+      { titolo: 'Il documento', cosa: 'Nella scheda del paziente tocca «Documento su carta intestata», correggi il testo se serve e stampalo o salvalo in PDF.', controlla: 'Il testo non resta in Fiscal: tieni tu il PDF.', href: '/consensi/', pagina: 'Consensi' },
+    ],
+  },
+  {
     id: 'archivio',
     titolo: 'Tenere in ordine i documenti',
     perche: 'CU, ricevute e fatture ricevute in un posto solo, ritrovabili quando servono.',
