@@ -17,7 +17,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CATALOGO, segnapostoSconosciuti } from '@/engine/consensi/modulo';
+import { catalogoPer, segnapostoSconosciuti, type Uso } from '@/engine/consensi/modulo';
 import { dataItaliana } from '@/features/fatturazione/DettaglioFattura';
 import { ConAiuto } from '@/ui/AiutoContestuale';
 import { oggiIso } from '@/lib/oggi';
@@ -50,11 +50,14 @@ const useStili = makeStyles({
   chiave: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
 });
 
-const GRUPPI = [...new Set(CATALOGO.map((v) => v.gruppo))];
-
-/** Catalogo dei segnaposto (FR-020): un tocco aggiunge il segnaposto in fondo al testo. */
-function Catalogo({ aggiungi }: { aggiungi: (chiave: string) => void }) {
+/**
+ * Catalogo dei segnaposto (FR-020): un tocco aggiunge il segnaposto in fondo al testo. Con `uso` mostra solo
+ * quelli validi lì (consenso o carta intestata, specifica 016).
+ */
+export function Catalogo({ aggiungi, uso = 'consenso' }: { aggiungi: (chiave: string) => void; uso?: Uso }) {
   const s = useStili();
+  const voci = catalogoPer(uso);
+  const gruppi = [...new Set(voci.map((v) => v.gruppo))];
   return (
     <Accordion collapsible>
       <AccordionItem value="catalogo">
@@ -65,11 +68,11 @@ function Catalogo({ aggiungi }: { aggiungi: (chiave: string) => void }) {
               Scrivili nel testo tra doppie graffe, per esempio {'{{paziente.nome_completo}}'}. Un tocco lo aggiunge in fondo al testo. Se un dato manca, nel foglio
               resta una riga da compilare a penna.
             </Text>
-            {GRUPPI.map((g) => (
+            {gruppi.map((g) => (
               <div key={g} className={s.catalogo}>
                 <Text weight="semibold" size={200}>{g}</Text>
                 <div className={s.gruppo}>
-                  {CATALOGO.filter((v) => v.gruppo === g).map((v) => (
+                  {voci.filter((v) => v.gruppo === g).map((v) => (
                     <Button key={v.chiave} size="small" appearance="subtle" title={v.etichetta} onClick={() => aggiungi(v.chiave)}>
                       <span className={s.chiave}>{`{{${v.chiave}}}`}</span>
                     </Button>
@@ -196,7 +199,7 @@ function Modelli(props: { quadro: Quadro; dopo: (m: string) => Promise<void>; er
   const [file, setFile] = useState<File | null>(null);
   const [testo, setTesto] = useState('');
   const [invio, setInvio] = useState(false);
-  const sconosciuti = segnapostoSconosciuti(testo);
+  const sconosciuti = segnapostoSconosciuti(testo, 'consenso');
   const modulo = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 

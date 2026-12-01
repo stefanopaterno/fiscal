@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocchi, compila, datiDaRegole, RIGA_VUOTA, segnapostoSconosciuti, valoriModulo, type Persona } from '@/engine/consensi/modulo';
+import { blocchi, compila, datiDaRegole, RIGA_VUOTA, segnapostoSconosciuti, valoriDocumento, valoriModulo, type Persona } from '@/engine/consensi/modulo';
 import { regole2027 } from '@/engine/regole/2027';
 
 // Specifica 005, US6 (FR-019…FR-023): modulo di consenso precompilato. Il testo è dell'utente: il motore
@@ -138,5 +138,58 @@ describe('impaginazione leggera', () => {
 
   it('asterisco spaiato resta un asterisco', () => {
     expect(blocchi('5 * 3')).toEqual([{ tipo: 'paragrafo', righe: [[{ testo: '5 * 3' }]] }]);
+  });
+});
+
+// Specifica 016 (FR-001…FR-004): dati dello studio e segnaposto della carta intestata.
+describe('dati dello studio', () => {
+  const studio = { ...professionista, titolo: 'Dott.', email: 'studio@example.test', telefono: '+39 333 1234567', sito: 'https://www.example.test/' };
+
+  it('titolo, nome con titolo, contatti e sito senza https://', () => {
+    const v = valoriModulo({ professionista: studio, paziente: adulto, ruolo: 'in_proprio', regole, oggi: OGGI });
+    expect(v['professionista.titolo']).toBe('Dott.');
+    expect(v['professionista.nome_con_titolo']).toBe('Dott. Mario Bianchi');
+    expect(v['professionista.email']).toBe('studio@example.test');
+    expect(v['professionista.telefono']).toBe('+39 333 1234567');
+    expect(v['professionista.sito']).toBe('www.example.test');
+  });
+
+  it('senza titolo il nome con titolo è il solo nome', () => {
+    const v = valoriModulo({ professionista, paziente: adulto, ruolo: 'in_proprio', regole, oggi: OGGI });
+    expect(v['professionista.nome_con_titolo']).toBe('Mario Bianchi');
+    expect(v['professionista.titolo']).toBe(null);
+  });
+
+  it('indirizzo dello studio vuoto → indirizzo fiscale (FR-003)', () => {
+    const v = valoriModulo({ professionista, paziente: adulto, ruolo: 'in_proprio', regole, oggi: OGGI });
+    expect(v['professionista.studio_completo']).toBe('Via Roma 1, 00100 Roma (RM)');
+  });
+
+  it('indirizzo dello studio compilato → quello dello studio', () => {
+    const p = { ...professionista, studio_indirizzo: 'Viale Mazzini 10', studio_cap: '00195', studio_comune: 'Roma', studio_provincia: 'RM' };
+    const v = valoriModulo({ professionista: p, paziente: adulto, ruolo: 'in_proprio', regole, oggi: OGGI });
+    expect(v['professionista.studio_completo']).toBe('Viale Mazzini 10, 00195 Roma (RM)');
+    expect(v['professionista.indirizzo_completo']).toBe('Via Roma 1, 00100 Roma (RM)');
+  });
+});
+
+describe('segnaposto della carta intestata', () => {
+  it('data e luogo del documento; luogo predefinito = comune dello studio', () => {
+    const v = valoriDocumento({ professionista, paziente: adulto, regole, documento: { data: '2027-03-15' }, oggi: OGGI });
+    expect(v['documento.data']).toBe('15/03/2027');
+    expect(v['documento.luogo']).toBe('Roma');
+    expect(v['paziente.nome_completo']).toBe('Anna Verdi');
+  });
+
+  it('senza paziente (foglio libero) i dati del paziente sono righe vuote', () => {
+    const v = valoriDocumento({ professionista, regole, documento: { data: '2027-03-15', luogo: 'Milano' }, oggi: OGGI });
+    expect(v['documento.luogo']).toBe('Milano');
+    expect(compila('{{paziente.nome_completo}}', v).testo).toBe(RIGA_VUOTA);
+  });
+
+  it('firmatari, genitori, tutore e caselle non esistono nella carta intestata', () => {
+    expect(segnapostoSconosciuti('{{paziente.nome_completo}} {{firmatario.nome_completo}} {{casella.genitori}} {{documento.data}}', 'documento'))
+      .toEqual(['firmatario.nome_completo', 'casella.genitori']);
+    expect(segnapostoSconosciuti('{{documento.data}} {{tariffe.presenza}}', 'consenso')).toEqual(['documento.data']);
   });
 });

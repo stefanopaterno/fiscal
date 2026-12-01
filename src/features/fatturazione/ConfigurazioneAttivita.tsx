@@ -13,7 +13,7 @@ import {
 } from '@fluentui/react-components';
 import { Add20Regular, CheckmarkCircle20Filled, Warning20Filled } from '@fluentui/react-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { controllaProfilo } from '@/engine/validazioni/profilo';
+import { controllaProfilo, sitoDaSalvare } from '@/engine/validazioni/profilo';
 import { regolePerAnno } from '@/engine/regole';
 import {
   leggiAttivita,
@@ -46,7 +46,15 @@ type CampiTesto =
   | 'iban'
   | 'albo_ordine'
   | 'albo_numero'
-  | 'enpap_matricola';
+  | 'enpap_matricola'
+  | 'titolo'
+  | 'email'
+  | 'telefono'
+  | 'sito'
+  | 'studio_indirizzo'
+  | 'studio_cap'
+  | 'studio_comune'
+  | 'studio_provincia';
 
 type Modulo = Record<CampiTesto, string> & {
   bollo_a_carico: Profilo['bollo_a_carico'];
@@ -71,6 +79,14 @@ const VUOTO: Modulo = {
   albo_ordine: '',
   albo_numero: '',
   enpap_matricola: '',
+  titolo: '',
+  email: '',
+  telefono: '',
+  sito: '',
+  studio_indirizzo: '',
+  studio_cap: '',
+  studio_comune: '',
+  studio_provincia: '',
   bollo_a_carico: 'paziente',
   integrativo: 'in_aggiunta',
   gia_incassata_predefinita: false,
@@ -111,6 +127,14 @@ function inRiga(m: Modulo) {
     albo_ordine: testo(m.albo_ordine),
     albo_numero: testo(m.albo_numero),
     enpap_matricola: testo(m.enpap_matricola),
+    titolo: testo(m.titolo),
+    email: testo(m.email),
+    telefono: testo(m.telefono),
+    sito: sitoDaSalvare(m.sito),
+    studio_indirizzo: testo(m.studio_indirizzo),
+    studio_cap: testo(m.studio_cap),
+    studio_comune: testo(m.studio_comune),
+    studio_provincia: maiuscolo(m.studio_provincia),
     bollo_a_carico: m.bollo_a_carico,
     integrativo_compreso: m.integrativo === 'compreso',
     gia_incassata_predefinita: m.gia_incassata_predefinita,
@@ -453,6 +477,99 @@ export function ConfigurazioneAttivita() {
               "Ti consigliamo un conto dedicato alla partita IVA: così vedi subito cosa è dell'attività e cosa no.",
           }}
         />
+      </Scheda>
+
+      <Scheda
+        titolo="Studio e contatti"
+        aiuto={{
+          argomento: 'studio e contatti',
+          testo:
+            "Facoltativi. Compaiono nell'intestazione dei moduli di consenso e dei documenti su carta intestata (attestazioni, relazioni, indicazioni). Non cambiano le fatture.",
+        }}
+      >
+        <Griglia>
+          <CampoTesto
+            etichetta="Titolo"
+            lunghezzaMax={20}
+            valore={modulo.titolo}
+            onChange={cambia('titolo')}
+            aiuto={{
+              argomento: 'titolo',
+              testo: 'Come vuoi comparire prima del nome. Decide anche la professione scritta sotto: «Dott.ssa» → Psicologa, «Dott.» → Psicologo, altrimenti «Psicologo/a».',
+              esempio: 'Dott.ssa',
+            }}
+          />
+          <CampoTesto
+            etichetta="E-mail dello studio"
+            lunghezzaMax={120}
+            tipo="email"
+            inputMode="email"
+            valore={modulo.email}
+            onChange={cambia('email')}
+            errore={err.email}
+            aiuto={{ argomento: 'e-mail dello studio', testo: "L'e-mail che dai ai pazienti. Può essere diversa dalla PEC." }}
+          />
+          <CampoTesto
+            etichetta="Telefono"
+            lunghezzaMax={20}
+            inputMode="tel"
+            valore={modulo.telefono}
+            onChange={cambia('telefono')}
+            errore={err.telefono}
+            autoComplete="tel"
+            aiuto={{ argomento: 'telefono', testo: 'Il numero che dai ai pazienti.', esempio: '+39 333 1234567' }}
+          />
+          <CampoTesto
+            etichetta="Sito web"
+            lunghezzaMax={120}
+            valore={modulo.sito}
+            onChange={cambia('sito')}
+            errore={err.sito}
+            aiuto={{ argomento: 'sito web', testo: 'Se ne hai uno. Puoi scriverlo senza «https://».', esempio: 'www.studio.it' }}
+          />
+        </Griglia>
+        <CampoTesto
+          etichetta="Indirizzo dello studio"
+          lunghezzaMax={120}
+          valore={modulo.studio_indirizzo}
+          onChange={cambia('studio_indirizzo')}
+          aiuto={{
+            argomento: 'indirizzo dello studio',
+            testo: "Solo se ricevi i pazienti in un posto diverso dalla sede della partita IVA. Se lo lasci vuoto, sui documenti va l'indirizzo della sede.",
+            esempio: 'Viale Mazzini 10',
+          }}
+        />
+        {modulo.studio_indirizzo.trim() ? (
+          <Griglia>
+            <CampoTesto
+              etichetta="CAP dello studio"
+              lunghezzaMax={5}
+              inputMode="numeric"
+              valore={modulo.studio_cap}
+              onChange={cambia('studio_cap')}
+              errore={err.studio_cap}
+              aiuto={{ argomento: 'CAP dello studio', testo: 'Il codice postale dello studio, 5 cifre.' }}
+            />
+            <CampoTesto
+              etichetta="Comune dello studio"
+              lunghezzaMax={80}
+              valore={modulo.studio_comune}
+              onChange={cambia('studio_comune')}
+              aiuto={{ argomento: 'comune dello studio', testo: 'Il comune dello studio. È anche il luogo predefinito dei documenti.' }}
+            />
+            <CampoTesto
+              etichetta="Provincia dello studio"
+              lunghezzaMax={2}
+              maiuscolo
+              valore={modulo.studio_provincia}
+              onChange={cambia('studio_provincia')}
+              errore={err.studio_provincia}
+              aiuto={{ argomento: 'provincia dello studio', testo: 'La sigla di 2 lettere.', esempio: 'RM' }}
+            />
+          </Griglia>
+        ) : (
+          <Text size={200}>Sui documenti va l&apos;indirizzo della sede.</Text>
+        )}
       </Scheda>
 
       <Scheda

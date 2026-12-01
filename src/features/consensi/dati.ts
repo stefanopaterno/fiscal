@@ -45,7 +45,15 @@ export type Consenso = {
   creato_il: string;
 };
 export type ConsensoConFirme = Consenso & { firmatari: Firmatario[] };
-export type Evento = { id: string; consenso_id: string | null; cliente_id: string | null; azione: string; avvenuto_il: string };
+export type Evento = {
+  id: string;
+  consenso_id: string | null;
+  cliente_id: string | null;
+  azione: string;
+  avvenuto_il: string;
+  /** Solo per «documento_preparato» (specifica 016): il modello usato, mai il testo. */
+  modello_documento_id?: string | null;
+};
 
 export const ETICHETTE_RUOLO: Record<RuoloFirmatario, string> = {
   paziente: 'Paziente',
@@ -130,7 +138,7 @@ export async function leggiQuadro(): Promise<Quadro> {
 }
 
 export async function leggiEventi(cliente: string, consensi: string[]): Promise<Evento[]> {
-  const q = sb().from('eventi_consensi').select('id, consenso_id, cliente_id, azione, avvenuto_il');
+  const q = sb().from('eventi_consensi').select('id, consenso_id, cliente_id, azione, avvenuto_il, modello_documento_id');
   const filtro = consensi.length ? `cliente_id.eq.${cliente},consenso_id.in.(${consensi.join(',')})` : `cliente_id.eq.${cliente}`;
   return controlla(await q.or(filtro).order('avvenuto_il', { ascending: false }).limit(100)) as Evento[];
 }

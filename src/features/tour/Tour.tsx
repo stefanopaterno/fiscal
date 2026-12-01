@@ -123,10 +123,12 @@ export const TAPPE: Tappa[] = [
   {
     id: 'consensi',
     titolo: 'Consensi',
-    spec: 'specifica 005',
-    cosa: 'Il consenso informato di ogni paziente: tipi e testi tuoi con versione, firmatari, copia firmata facoltativa, revoca e storico che non si cancella. I nomi dei pazienti compaiono come iniziali in tutta l\'app.',
+    spec: 'specifiche 005 e 016',
+    cosa: 'Il consenso informato di ogni paziente: tipi e testi tuoi con versione, firmatari, copia firmata facoltativa, revoca e storico che non si cancella. Qui anche il listino tariffe, che il consenso riporta da solo, e la carta intestata per attestazioni, relazioni e indicazioni. I nomi dei pazienti compaiono come iniziali in tutta l\'app.',
     prova: [
       'Crea un tipo di consenso, poi registra il consenso di un minore con un solo genitore: risulta «incompleto».',
+      'Cambia il prezzo di una tariffa e prepara di nuovo il consenso: l\'elenco è già aggiornato.',
+      'Dalla scheda di un paziente prepara un\'attestazione su carta intestata: il testo non resta in Fiscal, solo la data.',
       'Tocca la persona in alto: i nomi completi compaiono per qualche secondo dopo Face ID o il codice.',
     ],
     logica:
@@ -134,6 +136,8 @@ export const TAPPE: Tappa[] = [
     link: [
       { href: '/consensi/', testo: 'Apri i consensi' },
       { href: '/consensi/modelli/', testo: 'Tipi e modelli' },
+      { href: '/consensi/tariffe/', testo: 'Tariffe' },
+      { href: '/consensi/carta-intestata/', testo: 'Carta intestata' },
     ],
   },
   {
