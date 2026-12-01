@@ -33,9 +33,9 @@
 
 - [X] T009 [P] [US2] Test Vitest in `tests/unit/consensi-tariffe.test.ts`: filtro per modalità, archiviate escluse, ordine, formato riga (importo italiano, durata, nota non sanitaria), nessuna tariffa → riga vuota
 - [X] T010 [US2] Motore `src/engine/consensi/tariffe.ts` (`righeTariffe`, `valoriTariffe` → `tariffe.presenza/online/tutte`) e catalogo esteso in `src/engine/consensi/modulo.ts`
-- [ ] T011 [US2] Accesso ai dati delle tariffe in `src/features/consensi/dati.ts` (leggi, salva, archivia, riordina; data-model.md `tariffe.*`)
-- [ ] T012 [US2] Pagina `app/consensi/tariffe/page.tsx` e componente `src/features/consensi/Tariffe.tsx` (attive ordinabili, archiviate, importi oscurati con l'occhio, aiuto sul segnaposto)
-- [ ] T013 [US2] Tariffe nel modulo di consenso in `src/features/consensi/PreparaModulo.tsx` e collegamento «Tariffe» in `src/features/consensi/Consensi.tsx`
+- [X] T011 [US2] Accesso ai dati delle tariffe in `src/features/consensi/dati.ts` (leggi, salva, archivia, riordina; data-model.md `tariffe.*`)
+- [X] T012 [US2] Pagina `app/consensi/tariffe/page.tsx` e componente `src/features/consensi/Tariffe.tsx` (attive ordinabili, archiviate, importi oscurati con l'occhio, aiuto sul segnaposto)
+- [X] T013 [US2] Tariffe nel modulo di consenso in `src/features/consensi/PreparaModulo.tsx` e collegamento «Tariffe» in `src/features/consensi/Consensi.tsx`
 
 ## Phase 5: User Story 3 — Documenti su carta intestata (P2)
 

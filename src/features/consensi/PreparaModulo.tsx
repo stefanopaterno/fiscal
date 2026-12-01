@@ -4,13 +4,14 @@ import { Button, makeStyles, MessageBar, MessageBarBody, Spinner, Text, Title2, 
 import { ArrowLeft20Regular, Print20Regular } from '@fluentui/react-icons';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { blocchi, compila, datiDaRegole, valoriModulo, type Pezzo, type Persona, type RuoloModulo, type Valori } from '@/engine/consensi/modulo';
+import { blocchi, comuneStudio, compila, datiDaRegole, valoriModulo, type Pezzo, type Persona, type RuoloModulo, type Valori } from '@/engine/consensi/modulo';
 import { eta, nascitaDaCodiceFiscale } from '@/engine/consensi/paziente';
 import { regolePerAnno } from '@/engine/regole';
 import { leggiProfilo, type Cliente } from '@/features/fatturazione/dati';
 import { oggiIso } from '@/lib/oggi';
 import { CampoData, CampoScelta, CampoTesto, Collegamento, Griglia, Scheda } from '@/ui/Moduli';
 import { leggiQuadro, registraModuloPreparato, type Modello } from './dati';
+import { leggiTariffe, type RigaTariffa } from './dati-carta';
 
 /**
  * Modulo di consenso precompilato (specifica 005, US6, FR-019…FR-025). Il testo è dell'utente (FR-009): Fiscal
@@ -93,7 +94,7 @@ function Righe({ pezzi }: { pezzi: Pezzo[] }) {
 export function PreparaModulo({ pazienteId }: { pazienteId: string }) {
   const s = useStili();
   const router = useRouter();
-  const [dati, setDati] = useState<{ paziente: Cliente; modelli: Modello[]; profilo: Awaited<ReturnType<typeof leggiProfilo>> } | null>(null);
+  const [dati, setDati] = useState<{ paziente: Cliente; modelli: Modello[]; profilo: Awaited<ReturnType<typeof leggiProfilo>>; tariffe: RigaTariffa[] } | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [modelloId, setModelloId] = useState('');
   const [ruolo, setRuolo] = useState<RuoloModulo>('in_proprio');
@@ -107,18 +108,19 @@ export function PreparaModulo({ pazienteId }: { pazienteId: string }) {
 
   useEffect(() => {
     let vivo = true;
-    Promise.all([leggiQuadro(), leggiProfilo()])
-      .then(([q, profilo]) => {
+    // le tariffe mancanti non bloccano il modulo: l'elenco diventa una riga vuota
+    Promise.all([leggiQuadro(), leggiProfilo(), leggiTariffe().catch(() => [] as RigaTariffa[])])
+      .then(([q, profilo, tariffe]) => {
         if (!vivo) return;
         const paziente = q.pazienti.find((p) => p.id === pazienteId);
         if (!paziente) return setErrore('Paziente non trovato.');
         // per ogni tipo, la versione più recente in vigore con un testo
         const modelli = q.modelli.filter((m) => m.genere === 'consenso' && m.testo && m.in_vigore_dal <= oggiIso());
-        setDati({ paziente, modelli, profilo });
+        setDati({ paziente, modelli, profilo, tariffe });
         setModelloId(modelli[0]?.id ?? '');
         const nascita = nascitaDaCodiceFiscale(paziente.codice_fiscale, oggiIso());
         if (nascita && eta(nascita, oggiIso()) < 18) setRuolo('genitori');
-        setLuogo(profilo?.comune ?? '');
+        setLuogo((profilo && comuneStudio(profilo)) ?? '');
       })
       .catch(() => vivo && setErrore('Non riesco a leggere i dati: controlla la connessione e riprova.'));
     return () => {
@@ -147,6 +149,7 @@ export function PreparaModulo({ pazienteId }: { pazienteId: string }) {
       tutore,
       tutela: { tribunale, data_nomina: nomina },
       regole: regole ?? {},
+      tariffe: dati.tariffe,
       firma: { data, luogo },
       oggi: oggiIso(),
     });

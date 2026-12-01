@@ -27,6 +27,7 @@ import { NomePaziente } from './nomi';
  */
 const useStili = makeStyles({
   colonna: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXL, minWidth: 0 },
+  collegamenti: { display: 'flex', flexWrap: 'wrap', columnGap: tokens.spacingHorizontalXL },
   contatori: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
   elenco: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' },
   voce: {
@@ -126,7 +127,13 @@ export function Consensi() {
           fonte: 'Codice deontologico degli psicologi, artt. 24 e 31 (da verificare con l\'Ordine)',
           daVerificare: true,
         }}
-        azioni={<Collegamento href="/consensi/modelli/">Tipi di consenso e modelli</Collegamento>}
+        azioni={
+          <div className={s.collegamenti}>
+            <Collegamento href="/consensi/modelli/">Tipi di consenso e modelli</Collegamento>
+            <Collegamento href="/consensi/tariffe/">Tariffe</Collegamento>
+            <Collegamento href="/consensi/carta-intestata/">Carta intestata</Collegamento>
+          </div>
+        }
       >
         <div className={s.contatori}>
           {(['mancante', 'incompleto', 'revocato', 'da_rinnovare', 'presente'] as StatoConsenso[]).map((st) => (
