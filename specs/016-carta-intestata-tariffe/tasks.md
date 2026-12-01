@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Emendamento della costituzione 2.11.0 (eccezione dei consensi estesa ai documenti su carta intestata: si conservano modelli generici ed eventi senza contenuti, mai il testo compilato; tariffe dell'utente) in `.specify/memory/constitution.md`, con Sync Impact Report
+- [X] T001 Emendamento della costituzione 2.11.0 (eccezione dei consensi estesa ai documenti su carta intestata: si conservano modelli generici ed eventi senza contenuti, mai il testo compilato; tariffe dell'utente) in `.specify/memory/constitution.md`, con Sync Impact Report
 
 ## Phase 2: Foundational (blocca tutte le storie)
 

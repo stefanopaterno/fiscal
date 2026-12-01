@@ -199,7 +199,11 @@ rischio residuo (dati leggibili dal gestore del progetto) accettato dall'utente.
   eventuale copia firmata, revoca), che MUST restare separato da ogni contenuto clinico e MUST
   seguire le stesse protezioni dei dati dei pazienti (specifica 005). Per il modulo di consenso
   precompilato l'anagrafica MAY contenere anche il luogo di nascita (facoltativo); i dati di
-  genitori e tutori scritti per la stampa MUST NOT essere salvati. Le copie dei consensi restano in chiaro per scelta dell'utente (rischio
+  genitori e tutori scritti per la stampa MUST NOT essere salvati. Per i documenti su carta intestata
+  (attestazioni, certificati, relazioni, indicazioni; specifica 016) l'app MAY conservare solo i
+  modelli generici scritti dall'utente e un evento senza contenuti («documento preparato»): il testo
+  compilato MUST NOT essere salvato (né database, né dispositivo, né indirizzo della pagina). Le
+  tariffe dell'utente sono dati amministrativi e non entrano nei calcoli fiscali. Le copie dei consensi restano in chiaro per scelta dell'utente (rischio
   accettato). TODO(GDPR): definire l'accordo sul trattamento dei dati con il fornitore del
   database, la regione UE del progetto, l'informativa ai pazienti e valutare nel piano la
   cifratura dei soli campi identificativi dei pazienti.
@@ -280,4 +284,4 @@ principi o sezioni, PATCH per chiarimenti. Ogni piano e ogni revisione MUST veri
 conformità ai principi; le deroghe MUST essere giustificate per iscritto nel piano. Il file
 `CLAUDE.md` resta la guida di ruolo e contesto per lo sviluppo quotidiano.
 
-**Version**: 2.10.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-11-30
+**Version**: 2.11.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-01
