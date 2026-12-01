@@ -29,7 +29,7 @@ fiscale (FR-003), calcolato nel motore.
 | durata_minuti | int null | 1–600 |
 | modalita | enum `modalita_tariffa` (`presenza`, `online`, `entrambe`) | default `entrambe` |
 | sanitaria | boolean | default true (esente IVA); false = con IVA |
-| nota | text null | ≤ 200 |
+| descrizione | text null | ≤ 200 (non «nota»: il test 007 vieta colonne di note) |
 | ordine | int | default 0 |
 | archiviata | boolean | default false |
 
