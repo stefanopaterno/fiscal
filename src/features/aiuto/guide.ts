@@ -106,7 +106,7 @@ export const GUIDE: Guida[] = [
       { titolo: 'Le tariffe', cosa: 'In Consensi → Tariffe aggiungi le prestazioni con prezzo, durata e dove valgono.', controlla: 'Le tariffe compaiono solo nel consenso: le fatture non cambiano.', href: '/consensi/tariffe/', pagina: 'Tariffe' },
       { titolo: 'Nel consenso', cosa: 'Nel testo del modello di consenso scrivi su una riga da sola {{tariffe.presenza}} o {{tariffe.online}}.', controlla: 'Cambi un prezzo e i consensi preparati dopo sono già aggiornati.', href: '/consensi/modelli/', pagina: 'Tipi e modelli' },
       { titolo: 'I modelli di documento', cosa: 'In Consensi → Carta intestata scrivi i tuoi modelli: attestazioni, certificati, relazioni, invii.', controlla: 'Nel modello niente dati di pazienti: li mette Fiscal con i segnaposto.', href: '/consensi/carta-intestata/', pagina: 'Carta intestata' },
-      { titolo: 'Il documento', cosa: 'Nella scheda del paziente tocca «Documento su carta intestata», correggi il testo se serve e stampalo o salvalo in PDF.', controlla: 'Il testo non resta in Fiscal: tieni tu il PDF.', href: '/consensi/', pagina: 'Consensi' },
+      { titolo: 'Il documento', cosa: 'In Clienti tocca l\'icona del documento accanto al paziente (o apri il paziente e scegli «Documento su carta intestata»), correggi il testo se serve e stampalo o salvalo in PDF.', controlla: 'Il testo non resta in Fiscal: tieni tu il PDF.', href: '/consensi/', pagina: 'Consensi' },
     ],
   },
   {

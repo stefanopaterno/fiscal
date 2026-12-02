@@ -15,7 +15,7 @@ import {
   Text,
   tokens,
 } from '@fluentui/react-components';
-import { Add20Regular, DocumentAdd20Regular, Search20Regular } from '@fluentui/react-icons';
+import { Add20Regular, DocumentAdd20Regular, DocumentText20Regular, Search20Regular } from '@fluentui/react-icons';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -264,6 +264,16 @@ function RigaCliente({ voce: v }: { voce: VoceRubrica }) {
           </span>
         </span>
       </NextLink>
+      {c.tipo === 'persona_fisica' ? (
+        <Button
+          appearance="subtle"
+          className={s.fattura}
+          icon={<DocumentText20Regular />}
+          aria-label="Documento su carta intestata per questo paziente"
+          title="Documento su carta intestata"
+          onClick={() => router.push(`/consensi/documento/?paziente=${c.id}`)}
+        />
+      ) : null}
       <Button
         appearance="subtle"
         className={s.fattura}

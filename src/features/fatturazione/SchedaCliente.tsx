@@ -9,6 +9,7 @@ import {
   Text,
   tokens,
 } from '@fluentui/react-components';
+import { DocumentSignature20Regular, DocumentText20Regular } from '@fluentui/react-icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { controllaCliente } from '@/engine/validazioni/cliente';
@@ -159,6 +160,25 @@ export function SchedaCliente({ id, ritorno }: { id: string | null; ritorno: str
 
   return (
     <div className={s.colonna}>
+      {id && persona ? (
+        <Scheda
+          titolo="Paziente"
+          aiuto={{
+            argomento: 'paziente',
+            testo: 'Da qui vai ai consensi del paziente e ai documenti su carta intestata (attestazioni, relazioni, invii) con i suoi dati già scritti.',
+            perche: 'Qui sotto ci sono solo i dati per la fattura: consensi e documenti stanno nella sezione Consensi.',
+          }}
+        >
+          <div className={s.azioni}>
+            <Button className={s.pulsante} icon={<DocumentSignature20Regular />} onClick={() => router.push(`/consensi/paziente/?id=${id}`)}>
+              Consensi
+            </Button>
+            <Button className={s.pulsante} icon={<DocumentText20Regular />} onClick={() => router.push(`/consensi/documento/?paziente=${id}`)}>
+              Documento su carta intestata
+            </Button>
+          </div>
+        </Scheda>
+      ) : null}
       <Scheda
         titolo="Chi è"
         aiuto={{
