@@ -61,7 +61,7 @@ a barre/ciambella per il breakdown fiscale. I componenti dell'interfaccia MUST e
 Fluent UI 9 (`@fluentui/react-components`), con un tema chiaro e scuro coerente; il layout
 segue il mockup approvato il 2026-11-21 (https://claude.ai/artifact/5vKrL6Zf6HjMBEKjJpFdBw): sul
 telefono una colonna con barra di navigazione in basso, sul PC barra laterale e card affiancate;
-pulsante "occhio" nella testata; tema chiaro o scuro secondo il dispositivo. Lo stile iOS di My
+pulsante "occhio" nella testata; tema chiaro o scuro secondo l’ora (specifica 019: scuro dalle 18 alle 9). Lo stile iOS di My
 Money non è più il riferimento. Ogni
 schermata MUST rispondere a una decisione concreta dell'utente (es. "quanto posso spendere
 oggi?", "quanto pagherò a giugno?"). Il testo dell'interfaccia MUST essere in italiano, chiaro
@@ -284,4 +284,4 @@ principi o sezioni, PATCH per chiarimenti. Ogni piano e ogni revisione MUST veri
 conformità ai principi; le deroghe MUST essere giustificate per iscritto nel piano. Il file
 `CLAUDE.md` resta la guida di ruolo e contesto per lo sviluppo quotidiano.
 
-**Version**: 2.11.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-01
+**Version**: 2.11.1 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-03
