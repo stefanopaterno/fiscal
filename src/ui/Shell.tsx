@@ -131,7 +131,7 @@ export function PulsanteTour() {
   );
 }
 
-/** Pulsante del tema: passa da chiaro (predefinito) a scuro e viceversa; la scelta resta sul dispositivo. */
+/** Pulsante del tema: passa da chiaro a scuro e viceversa fino al cambio successivo (9:00 o 18:00, specifica 019). */
 export function PulsanteTema() {
   const s = useStili();
   const { tema, cambia } = useTema();

@@ -11,7 +11,7 @@ import {
 import { useServerInsertedHTML } from 'next/navigation';
 import { NomiProvider } from '@/features/consensi/nomi';
 import { OcchioProvider } from '@/features/lock/useOcchio';
-import { salvaTema, temaSalvato, temi, type NomeTema } from '@/ui/tema';
+import { salvaTema, temaCorrente, temi, type NomeTema } from '@/ui/tema';
 import {
   createContext,
   useContext,
@@ -21,12 +21,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 /**
  * Provider dell'interfaccia (T022, prova S5).
  * - Griffel (il motore di stili di Fluent UI 9) raccoglie gli stili durante l'esportazione statica
  *   e li scrive nell'HTML: la pagina si vede già formattata, senza "sfarfallio".
- * - Tema blu di Fluent, chiaro di partenza o scuro a scelta (pulsante in alto, src/ui/tema.ts).
+ * - Tema blu di Fluent, chiaro o scuro secondo l'ora, con il pulsante in alto per cambiare (src/ui/tema.ts).
  * - In produzione registra il service worker dell'app (solo file dell'app, mai dati).
  */
 /**
@@ -61,7 +62,11 @@ const EVENTO_TEMA = 'fiscal-tema';
 function ascoltaTema(avvisa: () => void) {
   window.addEventListener(EVENTO_TEMA, avvisa);
   window.addEventListener('storage', avvisa); // cambio fatto in un'altra scheda
+  document.addEventListener('visibilitychange', avvisa); // al ritorno in primo piano
+  const orologio = setInterval(avvisa, 30_000);
   return () => {
+    clearInterval(orologio);
+    document.removeEventListener('visibilitychange', avvisa);
     window.removeEventListener(EVENTO_TEMA, avvisa);
     window.removeEventListener('storage', avvisa);
   };
@@ -70,8 +75,22 @@ function ascoltaTema(avvisa: () => void) {
 export function Providers({ children }: { children: ReactNode }) {
   const [renderer] = useState(() => createDOMRenderer());
   const stiliScritti = useRef(false);
-  // chiaro di partenza (anche nella pagina esportata); poi la scelta salvata su questo dispositivo
-  const tema = useSyncExternalStore(ascoltaTema, temaSalvato, () => 'chiaro' as NomeTema);
+  // la pagina esportata nasce chiara; poi il tema dell'ora o la scelta ancora valida
+  const tema = useSyncExternalStore(ascoltaTema, temaCorrente, () => 'chiaro' as NomeTema);
+
+  // su carta sempre colori chiari: il testo chiaro del tema scuro non si leggerebbe
+  const [inStampa, setInStampa] = useState(false);
+  useEffect(() => {
+    const prima = () => flushSync(() => setInStampa(true));
+    const dopo = () => setInStampa(false);
+    window.addEventListener('beforeprint', prima);
+    window.addEventListener('afterprint', dopo);
+    return () => {
+      window.removeEventListener('beforeprint', prima);
+      window.removeEventListener('afterprint', dopo);
+    };
+  }, []);
+  const mostrato = inStampa ? 'chiaro' : tema;
 
   useServerInsertedHTML(() => {
     if (stiliScritti.current) return null;
@@ -80,8 +99,8 @@ export function Providers({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    document.documentElement.style.colorScheme = tema === 'scuro' ? 'dark' : 'light';
-  }, [tema]);
+    document.documentElement.style.colorScheme = mostrato === 'scuro' ? 'dark' : 'light';
+  }, [mostrato]);
 
   const cambia = (t: NomeTema) => {
     salvaTema(t);
@@ -99,7 +118,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <RendererProvider renderer={renderer}>
       <SSRProvider>
-        <FluentProvider theme={temi[tema]} style={{ minHeight: '100vh' }}>
+        <FluentProvider theme={temi[mostrato]} style={{ minHeight: '100vh' }}>
           <StiliTouch />
           <ContestoTema.Provider value={{ tema, cambia }}>
             <OcchioProvider>
