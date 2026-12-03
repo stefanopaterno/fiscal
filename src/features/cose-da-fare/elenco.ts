@@ -1,0 +1,18 @@
+/** Cose da fare (specifica 017): voci proposte e controllo del testo, senza dipendenze. */
+export const VOCI_PROPOSTE = [
+  'Apertura partita IVA',
+  'Affitto stanza',
+  'eSIM per il telefono',
+  'Modifica del sito: numero eSIM, partita IVA e indirizzo della stanza',
+];
+
+export const LUNGHEZZA_MASSIMA = 120;
+
+/** Messaggio d'errore del testo (FR-007), o null se va bene. `id` è la voce che si sta rinominando. */
+export function erroreTesto(testo: string, voci: { id: string; testo: string }[], id?: string): string | null {
+  const t = testo.trim();
+  if (!t) return 'Scrivi la cosa da fare.';
+  if (t.length > LUNGHEZZA_MASSIMA) return `Al massimo ${LUNGHEZZA_MASSIMA} caratteri.`;
+  if (voci.some((v) => v.id !== id && v.testo.toLowerCase() === t.toLowerCase())) return "Questa voce c'è già.";
+  return null;
+}

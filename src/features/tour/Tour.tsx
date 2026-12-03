@@ -198,8 +198,9 @@ export const TAPPE: Tappa[] = [
     id: 'impostazioni',
     titolo: 'Impostazioni e sicurezza',
     spec: 'specifiche 002 e 003',
-    cosa: 'Secondo fattore, codici di recupero, blocco per inattività, modalità prova e produzione, dati della partita IVA e attività, spese e consigli.',
+    cosa: 'Secondo fattore, codici di recupero, blocco per inattività, modalità prova e produzione, dati della partita IVA e attività, spese e consigli, e le cose da fare con le caselle che vedi in home.',
     prova: [
+      'In Cose da fare aggiungi una voce, poi spuntala in home.',
       'Apri Sicurezza e controlla i codici di recupero.',
       "Lascia l'app ferma: si blocca e chiede di nuovo il codice.",
     ],

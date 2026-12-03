@@ -47,6 +47,7 @@ import {
 } from '@/features/fatturazione/dati';
 import { dataItaliana, ETICHETTA_STATO, titoloDocumento } from '@/features/fatturazione/DettaglioFattura';
 import { BoxSalvadanaio } from '@/features/accantonamento/BoxHome';
+import { BoxCoseDaFare } from '@/features/cose-da-fare/BoxCoseDaFare';
 import { AvvisoScadenze } from '@/features/dichiarazione/AvvisoScadenze';
 import { PromemoriaConsensi } from '@/features/consensi/AvvisoFattura';
 import { AvvisoNovita } from '@/features/novita/AvvisoNovita';
@@ -270,6 +271,8 @@ export function Cruscotto() {
       ) : null}
 
       {dati ? <Evidenza tasse={dati.tasse} previsione={dati.previsione} anno={anno} /> : <Caricamento />}
+
+      <BoxCoseDaFare />
 
       <SuggerimentoGuida />
 
