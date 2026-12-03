@@ -18,11 +18,12 @@ import {
 import { ArrowDown20Regular, ArrowUp20Regular, Delete20Regular, Edit20Regular } from '@fluentui/react-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { dataItaliana } from '@/features/fatturazione/DettaglioFattura';
-import { CampoTesto, Scheda } from '@/ui/Moduli';
-import { aggiungiCose, elimina, leggiCose, messaggioErrore, rinomina, riordina, type CosaDaFare } from './dati';
-import { erroreTesto, LUNGHEZZA_MASSIMA, VOCI_PROPOSTE } from './elenco';
+import { CampoData, CampoScelta, CampoTesto, Griglia, Scheda } from '@/ui/Moduli';
+import { aggiorna, aggiungiCose, elimina, leggiCose, messaggioErrore, riordina, type CosaDaFare } from './dati';
+import { erroreTesto, LUNGHEZZA_MASSIMA, PRIORITA, VOCI_PROPOSTE, type Priorita } from './elenco';
+import { EtichetteVoce } from './EtichetteVoce';
 
-/** Gestione delle cose da fare (specifica 017, US2 e US3): aggiungi, rinomina, riordina, elimina. */
+/** Gestione delle cose da fare (specifiche 017 e 018): aggiungi, modifica, riordina, elimina. */
 const useStili = makeStyles({
   colonna: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXL, minWidth: 0 },
   elenco: { listStyle: 'none', margin: 0, padding: 0 },
@@ -34,7 +35,7 @@ const useStili = makeStyles({
     padding: `${tokens.spacingVerticalS} 0`,
     borderBottom: `1px solid ${tokens.colorNeutralStroke3}`,
   },
-  testo: { display: 'flex', flexDirection: 'column', flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' },
+  testo: { display: 'flex', flexDirection: 'column', flex: '1 1 200px', minWidth: 0, gap: tokens.spacingVerticalXS, overflowWrap: 'anywhere' },
   stato: { color: tokens.colorNeutralForeground3 },
   comandi: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
   azioni: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalM },
@@ -47,6 +48,8 @@ export function GestioneCoseDaFare() {
   const [errore, setErrore] = useState<string | null>(null);
   const [esito, setEsito] = useState<string | null>(null);
   const [testo, setTesto] = useState('');
+  const [priorita, setPriorita] = useState<Priorita>('breve');
+  const [scadenza, setScadenza] = useState('');
   const [inModifica, setInModifica] = useState<CosaDaFare | null>(null);
   const [daEliminare, setDaEliminare] = useState<CosaDaFare | null>(null);
   const [provato, setProvato] = useState(false);
@@ -91,6 +94,8 @@ export function GestioneCoseDaFare() {
 
   const pulisci = () => {
     setTesto('');
+    setPriorita('breve');
+    setScadenza('');
     setInModifica(null);
     setProvato(false);
   };
@@ -98,10 +103,11 @@ export function GestioneCoseDaFare() {
   async function salva() {
     setProvato(true);
     if (err) return;
+    const voce = { testo, priorita, scadenza: scadenza || null };
     const c = inModifica && elenco.find((x) => x.id === inModifica.id);
     const ok = inModifica
-      ? await esegui(() => rinomina(c ?? inModifica, testo), 'Voce aggiornata.')
-      : await esegui(() => aggiungiCose([testo], Math.max(0, ...elenco.map((x) => x.ordine))), 'Voce aggiunta: la trovi in home.');
+      ? await esegui(() => aggiorna(c ?? inModifica, voce), 'Voce aggiornata.')
+      : await esegui(() => aggiungiCose([voce], Math.max(0, ...elenco.map((x) => x.ordine))), 'Voce aggiunta: la trovi in home.');
     if (ok) pulisci();
   }
 
@@ -151,7 +157,7 @@ export function GestioneCoseDaFare() {
               <Button
                 className={s.pulsante}
                 disabled={invio}
-                onClick={() => void esegui(() => aggiungiCose(VOCI_PROPOSTE, 0), 'Voci aggiunte: le trovi in home.')}
+                onClick={() => void esegui(() => aggiungiCose(VOCI_PROPOSTE.map((t) => ({ testo: t, priorita: 'breve', scadenza: null })), 0), 'Voci aggiunte: le trovi in home.')}
               >
                 Aggiungi le voci proposte
               </Button>
@@ -166,6 +172,7 @@ export function GestioneCoseDaFare() {
                 <Text size={200} className={s.stato}>
                   {c.fatta_il ? `Fatta il ${dataItaliana(c.fatta_il)}` : 'Da fare'}
                 </Text>
+                <EtichetteVoce voce={c} />
               </div>
               <div className={s.comandi}>
                 <Button
@@ -188,11 +195,13 @@ export function GestioneCoseDaFare() {
                   appearance="subtle"
                   className={s.pulsante}
                   icon={<Edit20Regular />}
-                  aria-label={`Rinomina ${c.testo}`}
+                  aria-label={`Modifica ${c.testo}`}
                   disabled={invio}
                   onClick={() => {
                     setInModifica(c);
                     setTesto(c.testo);
+                    setPriorita(c.priorita);
+                    setScadenza(c.scadenza ?? '');
                     setProvato(false);
                     document.getElementById('scheda-voce')?.scrollIntoView({ behavior: 'smooth' });
                   }}
@@ -219,7 +228,7 @@ export function GestioneCoseDaFare() {
         }}
       >
         <Scheda
-          titolo={inModifica ? 'Rinomina la voce' : 'Aggiungi una voce'}
+          titolo={inModifica ? 'Modifica la voce' : 'Aggiungi una voce'}
           aiuto={{ argomento: 'voce', testo: 'Una cosa da fare, in poche parole. Non scrivere dati di pazienti.' }}
         >
           <CampoTesto
@@ -231,10 +240,36 @@ export function GestioneCoseDaFare() {
             errore={provato && err ? err : undefined}
             aiuto={{ argomento: 'cosa da fare', testo: 'Al massimo 120 caratteri, senza nomi di pazienti.', esempio: 'Affitto stanza' }}
           />
+          <Griglia>
+            <CampoScelta
+              etichetta="Priorità"
+              valore={priorita}
+              onChange={setPriorita}
+              opzioni={PRIORITA}
+              aiuto={{
+                argomento: 'priorità',
+                testo: 'Quanto preme: «Subito» in rosso, «A breve» in blu, «Quando puoi» in verde. Non cambia l’ordine delle voci.',
+              }}
+            />
+            <CampoData
+              etichetta="Scadenza (facoltativa)"
+              valore={scadenza}
+              onChange={setScadenza}
+              aiuto={{
+                argomento: 'scadenza',
+                testo: 'Il giorno entro cui vuoi finire. Lasciala vuota se non c’è. Resta un promemoria: non va nel calendario fiscale.',
+              }}
+            />
+          </Griglia>
           <div className={s.azioni}>
             <Button type="submit" appearance="primary" className={s.pulsante} disabled={invio}>
               {inModifica ? 'Salva' : 'Aggiungi'}
             </Button>
+            {scadenza ? (
+              <Button className={s.pulsante} onClick={() => setScadenza('')}>
+                Togli la scadenza
+              </Button>
+            ) : null}
             {inModifica ? (
               <Button className={s.pulsante} onClick={pulisci}>
                 Annulla

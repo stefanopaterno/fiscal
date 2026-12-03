@@ -9,6 +9,12 @@ test.afterEach(async () => {
   utente = undefined;
 });
 
+const giorno = (tra: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + tra);
+  return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
 test('cose da fare: proposte, spunta, ordine, nome, eliminazione', async ({ page }) => {
   test.setTimeout(120_000);
   const u = await utenteConTelefono();
@@ -32,8 +38,13 @@ test('cose da fare: proposte, spunta, ordine, nome, eliminazione', async ({ page
   await expect(page.getByText('Voce aggiunta: la trovi in home.')).toBeVisible();
   await page.getByRole('button', { name: 'Sposta su Affitto stanza' }).click();
   await expect(page.getByText('Ordine aggiornato.')).toBeVisible();
-  await page.getByRole('button', { name: 'Rinomina Affitto stanza' }).click();
+  await page.getByRole('button', { name: 'Modifica Affitto stanza' }).click();
   await campo.fill('Affitto studio');
+  await page.getByRole('combobox', { name: 'Priorità' }).selectOption('Subito');
+  const data = page.getByRole('combobox', { name: /Scadenza/ });
+  await data.fill(giorno(1));
+  await data.press('Enter');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await expect(page.getByText('Voce aggiornata.')).toBeVisible();
   await page.getByRole('button', { name: 'Elimina Voce in più' }).click();
@@ -41,11 +52,53 @@ test('cose da fare: proposte, spunta, ordine, nome, eliminazione', async ({ page
   await expect(page.getByText('Voce eliminata.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
+  await expect(page.getByText('Scade domani')).toBeVisible();
+
+  // Scadenza passata, poi tolta; una data non valida non cancella quella salvata
+  await page.getByRole('button', { name: 'Modifica eSIM per il telefono' }).click();
+  await data.fill('01/02/2020');
+  await data.press('Enter');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await expect(page.getByText('Scaduta il 01/02/2020')).toBeVisible();
+  await page.getByRole('button', { name: 'Modifica eSIM per il telefono' }).click();
+  await data.fill('99/99/2020');
+  await data.press('Tab');
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await expect(page.getByText('Voce aggiornata.')).toBeVisible();
+  await expect(page.getByText('Scaduta il 01/02/2020')).toBeVisible();
+  await page.getByRole('button', { name: 'Modifica eSIM per il telefono' }).click();
+  await page.getByRole('button', { name: 'Togli la scadenza' }).click();
+  await expect(data).toHaveValue('');
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await expect(page.getByText('Scaduta il 01/02/2020')).toHaveCount(0);
+
   // Home
   await page.goto('/app/home/');
   await expect(riquadro.getByText('0 di 4 fatte')).toBeVisible();
   await expect(riquadro.getByRole('checkbox').first()).toHaveAccessibleName('Affitto studio');
+  await expect(riquadro.getByText('Subito', { exact: true })).toBeVisible();
+  await expect(riquadro.getByText('A breve', { exact: true })).toHaveCount(3);
+  await expect(riquadro.getByText('Scade domani')).toBeVisible();
+  await expect(riquadro.getByRole('progressbar')).toBeVisible();
+  // casella allineata alla prima riga di testo (018, SC-001), anche quando il testo va a capo a 360 px
+  const largo = page.viewportSize()!;
+  for (const misura of [largo, { width: 360, height: 740 }]) {
+    await page.setViewportSize(misura);
+    const scarti = await riquadro.getByRole('listitem').evaluateAll((righe) =>
+      righe.map((r) => {
+        const q = r.querySelector('.fui-Checkbox__indicator')!.getBoundingClientRect();
+        const t = r.querySelector('label span')!.getClientRects()[0]!;
+        return Math.abs(q.top + q.height / 2 - (t.top + t.height / 2));
+      }),
+    );
+    expect(Math.max(...scarti)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (process.env.FOTO) await riquadro.screenshot({ path: `${process.env.FOTO}/${misura.width}.png` });
+  }
+  await page.setViewportSize(largo);
   await riquadro.getByRole('checkbox', { name: 'Affitto studio' }).click();
+  await expect(riquadro.getByText('Scade domani')).toHaveCount(0);
   await expect(riquadro.getByText('1 di 4 fatte')).toBeVisible();
   await expect
     .poll(async () => (await admin.from('cose_da_fare').select('fatta_il').eq('owner_id', u.utente.id).not('fatta_il', 'is', null)).data?.length)

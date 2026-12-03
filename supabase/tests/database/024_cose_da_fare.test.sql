@@ -1,6 +1,6 @@
 -- pgTAP (specifica 017): cose da fare, vincoli, accesso solo del proprietario con aal2, restano dopo l'azzeramento.
 begin;
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('c8111111-1111-1111-1111-111111111111', 'cose@example.test'),
@@ -21,8 +21,14 @@ select throws_ok($$insert into public.cose_da_fare (id, testo) values (gen_rando
 select throws_ok($$insert into public.cose_da_fare (id, testo) values (gen_random_uuid(), '')$$, '23514', null, 'testo non vuoto');
 select throws_ok($$insert into public.cose_da_fare (id, testo) values (gen_random_uuid(), ' x ')$$, '23514', null, 'niente spazi esterni');
 select throws_ok($$insert into public.cose_da_fare (id, testo) values (gen_random_uuid(), repeat('x', 121))$$, '23514', null, 'al massimo 120 caratteri');
+select is((select priorita || coalesce(scadenza::text, '') from public.cose_da_fare), 'breve', 'parte «A breve» e senza scadenza');
+select throws_ok($$insert into public.cose_da_fare (id, testo, priorita) values (gen_random_uuid(), 'x', 'urgente')$$, '23514', null, 'solo le tre priorità');
+select throws_ok($$insert into public.cose_da_fare (id, testo, priorita) values (gen_random_uuid(), 'x', null)$$, '23502', null, 'priorità obbligatoria');
 update public.cose_da_fare set fatta_il = '2026-12-03';
 select is((select versione from public.cose_da_fare), 2, 'la spunta alza la versione');
+
+update public.cose_da_fare set priorita = 'subito', scadenza = '2027-01-20';
+select is((select priorita || scadenza::text from public.cose_da_fare), 'subito2027-01-20', 'priorità e scadenza si cambiano');
 
 -- Un altro utente
 select set_config('request.jwt.claims', (select altro from t_claims), true);
