@@ -21,4 +21,5 @@
 ## Phase 4: Verifica
 
 - [X] T008 Percorso Playwright `tests/e2e/cose-da-fare.spec.ts` su telefono e PC, compresi 360 px e connessione assente
+- [X] T010 [US1] Riquadro visibile anche con l'elenco vuoto, con l'invito a crearlo (FR-004 del 3/12)
 - [X] T009 Tappa Impostazioni del tour aggiornata; tipi, lint, test, build, segreti

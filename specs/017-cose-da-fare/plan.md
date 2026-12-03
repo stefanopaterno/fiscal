@@ -29,7 +29,7 @@ Una tabella `cose_da_fare`, un riquadro in home con le caselle e la pagina `/app
 | I, II, III. Motore e calcoli | ✅ | Nessuna logica fiscale; la validazione pura ha i test prima del codice |
 | IV. Modello dati prima | ✅ | [data-model.md](data-model.md), approvato; sostiene il modulo Dashboard |
 | V. Configurabilità | ✅ | Voci scelte dall'utente |
-| VI. UI | ✅ | Fluent UI 9, aiuti «?», riquadro compatto e assente se vuoto |
+| VI. UI | ✅ | Fluent UI 9, aiuti «?», riquadro compatto, con invito se vuoto |
 | VII. Supabase, 2FA, RLS | ✅ | Regole standard con test |
 
 Nessuna deroga e nessun emendamento.

@@ -9,7 +9,7 @@ import { leggiCose, messaggioErrore, spunta, superata, type CosaDaFare } from '.
 
 /**
  * Cose da fare in home (specifica 017, US1): caselle da spuntare con un tocco. Legge per conto suo, così un errore
- * non ferma il resto della home. Vuoto: non compare. Tutto fatto: una riga riapribile.
+ * non ferma il resto della home. Vuoto: invita a creare l'elenco. Tutto fatto: una riga riapribile.
  */
 const useStili = makeStyles({
   riquadro: {
@@ -67,10 +67,10 @@ export function BoxCoseDaFare() {
       </MessageBar>
     ) : null;
   }
-  if (!cose.length) return null;
 
   const fatte = cose.filter((c) => c.fatta_il).length;
-  const tutte = fatte === cose.length;
+  const vuoto = cose.length === 0;
+  const tutte = !vuoto && fatte === cose.length;
   const metti = (nuova: CosaDaFare) => setCose((l) => l!.map((x) => (x.id === nuova.id ? nuova : x)));
 
   async function cambia(c: CosaDaFare, fatta: boolean) {
@@ -105,7 +105,7 @@ export function BoxCoseDaFare() {
             Cose da fare
           </h2>
         </ConAiuto>
-        <Collegamento href="/impostazioni/cose-da-fare/">Gestisci</Collegamento>
+        <Collegamento href="/impostazioni/cose-da-fare/">{vuoto ? "Crea l'elenco" : 'Gestisci'}</Collegamento>
       </div>
       {errore ? (
         <MessageBar intent="error" layout="multiline">
@@ -115,7 +115,7 @@ export function BoxCoseDaFare() {
       <div className={s.riga}>
         {tutte ? <CheckmarkCircle20Filled className={s.ok} aria-hidden="true" /> : null}
         <Text className={s.conteggio} aria-live="polite">
-          {tutte ? 'Tutto fatto' : `${fatte} di ${cose.length} fatte`}
+          {vuoto ? "L'elenco è vuoto: puoi partire dalle voci proposte." : tutte ? 'Tutto fatto' : `${fatte} di ${cose.length} fatte`}
         </Text>
         {tutte ? (
           <Button appearance="subtle" className={s.pulsante} aria-expanded={aperto} onClick={() => setAperto(!aperto)}>
