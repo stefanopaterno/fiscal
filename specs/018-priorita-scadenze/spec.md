@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Da approvare
+**Status**: Implementata, da pubblicare (2026-12-03)
 
 **Input**: User description: "allinea e fai piu carino, si aggiungi date scadenza opzionali e anche i colori per urgente, normale e con calma trova nomi migliori"
 

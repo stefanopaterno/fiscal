@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { erroreTesto, VOCI_PROPOSTE } from '@/features/cose-da-fare/elenco';
+import { erroreTesto, testoScadenza, VOCI_PROPOSTE } from '@/features/cose-da-fare/elenco';
 
 // Specifica 017, FR-007 e FR-008
 describe('cose da fare', () => {
@@ -21,5 +21,29 @@ describe('cose da fare', () => {
     VOCI_PROPOSTE.forEach((t, i) =>
       expect(erroreTesto(t, VOCI_PROPOSTE.slice(0, i).map((testo) => ({ id: testo, testo })))).toBeNull(),
     );
+  });
+});
+
+// Specifica 018, US3
+describe('testo della scadenza', () => {
+  const oggi = '2026-12-30';
+  it.each([
+    ['2026-12-30', 'Scade oggi', false],
+    ['2026-12-31', 'Scade domani', false],
+    ['2027-01-01', 'Scade tra 2 giorni', false],
+    ['2027-01-06', 'Scade tra 7 giorni', false],
+    ['2027-01-07', 'Entro il 07/01/2027', false],
+    ['2026-12-29', 'Scaduta il 29/12/2026', true],
+  ])('%s', (scadenza, testo, scaduta) => {
+    expect(testoScadenza({ scadenza, fatta_il: null }, oggi)).toEqual({ testo, scaduta });
+  });
+
+  it("conta i giorni giusti anche con il cambio dell'ora", () => {
+    expect(testoScadenza({ scadenza: '2027-03-29', fatta_il: null }, '2027-03-27')?.testo).toBe('Scade tra 2 giorni');
+  });
+
+  it('assente o già fatta: niente', () => {
+    expect(testoScadenza({ scadenza: null, fatta_il: null }, oggi)).toBeNull();
+    expect(testoScadenza({ scadenza: '2026-12-29', fatta_il: oggi }, oggi)).toBeNull();
   });
 });

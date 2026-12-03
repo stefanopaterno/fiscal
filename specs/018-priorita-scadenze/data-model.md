@@ -1,6 +1,6 @@
 # Data Model: Priorità e scadenza
 
-Migrazione `supabase/migrations/20261203000200_cose_da_fare_priorita.sql`. **Da approvare.**
+Migrazione `supabase/migrations/20261203000200_cose_da_fare_priorita.sql`. Approvato dall’utente il 2026-12-03.
 
 ## cose_da_fare (due colonne nuove)
 

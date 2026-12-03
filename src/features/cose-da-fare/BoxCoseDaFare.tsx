@@ -1,14 +1,15 @@
 'use client';
 
-import { Button, Checkbox, makeStyles, mergeClasses, MessageBar, MessageBarBody, Text, tokens } from '@fluentui/react-components';
+import { Button, Checkbox, makeStyles, mergeClasses, MessageBar, MessageBarBody, ProgressBar, Text, tokens } from '@fluentui/react-components';
 import { CheckmarkCircle20Filled } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { ConAiuto } from '@/ui/AiutoContestuale';
 import { Collegamento } from '@/ui/Moduli';
 import { leggiCose, messaggioErrore, spunta, superata, type CosaDaFare } from './dati';
+import { EtichetteVoce } from './EtichetteVoce';
 
 /**
- * Cose da fare in home (specifica 017, US1): caselle da spuntare con un tocco. Legge per conto suo, così un errore
+ * Cose da fare in home (specifiche 017 e 018): caselle da spuntare con un tocco. Legge per conto suo, così un errore
  * non ferma il resto della home. Vuoto: invita a creare l'elenco. Tutto fatto: una riga riapribile.
  */
 const useStili = makeStyles({
@@ -31,9 +32,38 @@ const useStili = makeStyles({
   },
   titolo: { margin: 0, fontWeight: tokens.fontWeightSemibold, fontSize: tokens.fontSizeBase400 },
   conteggio: { color: tokens.colorNeutralForeground3 },
-  elenco: { listStyle: 'none', margin: 0, padding: 0 },
-  voce: { minHeight: '44px', display: 'flex', alignItems: 'center', minWidth: 0 },
-  casella: { width: '100%', minHeight: '44px', alignItems: 'center' },
+  elenco: {
+    listStyle: 'none',
+    margin: `${tokens.spacingVerticalS} 0 0`,
+    padding: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+  },
+  voce: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    minWidth: 0,
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: tokens.borderRadiusMedium,
+    borderLeft: '4px solid transparent',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover },
+    '@media (max-width: 600px)': { flexDirection: 'column', alignItems: 'stretch' },
+  },
+  subito: { borderLeftColor: tokens.colorPaletteRedBorderActive },
+  breve: { borderLeftColor: tokens.colorBrandStroke1 },
+  calma: { borderLeftColor: tokens.colorPaletteGreenBorderActive },
+  spenta: { borderLeftColor: tokens.colorNeutralStroke2 },
+  // 44 px di tocco: casella 14+16+14, prima riga di testo 12+20+12, quindi centrate tra loro anche se il testo va a capo
+  // Fluent limita la casella al suo contenuto: qui occupa tutta la riga
+  casella: { flex: '1 1 auto', minWidth: 0, maxWidth: 'none' },
+  quadratino: { margin: `14px ${tokens.spacingHorizontalM}` },
+  etichetta: { alignSelf: 'flex-start', flex: '1 1 auto', margin: 0, padding: `12px ${tokens.spacingHorizontalS} 12px 0` },
+  dettagli: {
+    padding: `12px ${tokens.spacingHorizontalM}`,
+    flexShrink: 0,
+    '@media (max-width: 600px)': { padding: `0 0 ${tokens.spacingVerticalS} 40px`, marginTop: '-4px' },
+  },
   testo: { overflowWrap: 'anywhere' },
   fatta: { textDecorationLine: 'line-through', color: tokens.colorNeutralForeground3 },
   riga: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
@@ -98,7 +128,7 @@ export function BoxCoseDaFare() {
           aiuto={{
             argomento: 'cose da fare',
             testo: 'Le cose da sistemare per la tua attività: tocca la casella quando ne hai finita una. È solo un promemoria, non cambia i calcoli.',
-            dettaglio: 'Aggiungi, rinomina e riordina le voci in Impostazioni → Cose da fare. Non scrivere dati di pazienti.',
+            dettaglio: 'Voci, ordine, priorità e scadenze si cambiano in Impostazioni → Cose da fare. Non scrivere dati di pazienti.',
           }}
         >
           <h2 id="cose-da-fare-home" className={s.titolo}>
@@ -123,16 +153,26 @@ export function BoxCoseDaFare() {
           </Button>
         ) : null}
       </div>
+      {vuoto || tutte ? null : (
+        <ProgressBar value={fatte} max={cose.length} thickness="large" color="success" aria-label="Avanzamento delle cose da fare" />
+      )}
       {!tutte || aperto ? (
         <ul className={s.elenco}>
           {cose.map((c) => (
-            <li key={c.id} className={s.voce}>
+            <li key={c.id} className={mergeClasses(s.voce, s[c.fatta_il ? 'spenta' : c.priorita])}>
               <Checkbox
                 className={s.casella}
                 checked={!!c.fatta_il}
                 onChange={(_, d) => void cambia(c, !!d.checked)}
-                label={<span className={mergeClasses(s.testo, !!c.fatta_il && s.fatta)}>{c.testo}</span>}
+                indicator={{ className: s.quadratino }}
+                label={{
+                  className: s.etichetta,
+                  children: <span className={mergeClasses(s.testo, !!c.fatta_il && s.fatta)}>{c.testo}</span>,
+                }}
               />
+              <div className={s.dettagli}>
+                <EtichetteVoce voce={c} />
+              </div>
             </li>
           ))}
         </ul>

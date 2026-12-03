@@ -15,7 +15,7 @@ Come la [017](../017-cose-da-fare/plan.md): TypeScript, Fluent UI 9, Supabase; n
 | Principio | Esito | Note |
 |---|---|---|
 | I, II, III. Motore e calcoli | ✅ | Nessuna logica fiscale; testi delle scadenze in funzione pura con test prima |
-| IV. Modello dati prima | ⏳ | [data-model.md](data-model.md), da approvare prima del codice |
+| IV. Modello dati prima | ✅ | [data-model.md](data-model.md), approvato |
 | V. Configurabilità | ✅ | Priorità e scadenza scelte dall'utente |
 | VI. UI | ✅ | Fluent UI 9, aiuti «?», colori dai token del tema |
 | VII. Supabase, 2FA, RLS | ✅ | Regole invariate |
