@@ -57,6 +57,11 @@ const VOCI = [
       "Studio fisico, figli a carico per i limiti delle detrazioni e regole per l'affitto di un ufficio.",
   },
   {
+    href: '/impostazioni/cose-da-fare/',
+    titolo: 'Cose da fare',
+    testo: "L'elenco con le caselle che vedi in home: aggiungi, rinomina, riordina ed elimina.",
+  },
+  {
     href: '/impostazioni/parametri/',
     titolo: 'Parametri fiscali',
     testo: 'Aliquote, soglie, scadenze e codici F24 in uso; aggiornali con la richiesta per Claude.',
