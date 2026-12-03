@@ -22,7 +22,7 @@ export type Priorita = 'subito' | 'breve' | 'calma';
 export const PRIORITA: { valore: Priorita; etichetta: string }[] = [
   { valore: 'subito', etichetta: 'Subito' },
   { valore: 'breve', etichetta: 'A breve' },
-  { valore: 'calma', etichetta: 'Quando puoi' },
+  { valore: 'calma', etichetta: 'Quando posso' },
 ];
 export const nomePriorita = (p: Priorita) => PRIORITA.find((x) => x.valore === p)!.etichetta;
 
