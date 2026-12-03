@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Implementata, da pubblicare (2026-12-03)
+**Status**: Implementata e pubblicata (2026-12-03)
 
 **Input**: User description: "imposti che dalle 18 della sera fino alla mattina delle 9 si vede in dark mode"
 
