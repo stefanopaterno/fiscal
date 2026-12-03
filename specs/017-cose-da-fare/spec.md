@@ -8,6 +8,12 @@
 
 **Input**: User description: "mi serve da mettere sulla home una specie di todo list con i check box che mi indicano che ho fatto, tipo apertura partita iva, affitto stanza, esim telefono, modifica sito per mettere esim e partita iva e indirizzo stanza, queste cose qui e me la fai gestire nelle impostazioni"
 
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: Con l'elenco vuoto il riquadro non compare e l'utente non lo trova: cosa mostrare? → A: il riquadro compare sempre; da vuoto invita a creare l'elenco (FR-004 cambiato).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Vedere e spuntare le cose da fare in home (Priority: P1)
@@ -24,7 +30,7 @@ L'utente apre la home, vede l'elenco delle cose da fare con una casella accanto 
 2. **Given** una voce spuntata, **When** l'utente toglie la spunta, **Then** la voce torna da fare e il conteggio scende.
 3. **Given** una spunta messa dal telefono, **When** l'utente apre la home dal PC, **Then** la trova spuntata.
 4. **Given** tutte le voci spuntate, **When** si apre la home, **Then** il riquadro si riduce a una riga «Tutto fatto» con il modo di rivedere l'elenco.
-5. **Given** nessuna voce nell'elenco, **When** si apre la home, **Then** il riquadro non compare.
+5. **Given** nessuna voce nell'elenco, **When** si apre la home, **Then** il riquadro invita a creare l'elenco e porta alla pagina delle Impostazioni.
 
 ---
 
@@ -74,7 +80,7 @@ Con l'elenco vuoto, l'utente aggiunge con un tocco le quattro voci della sua ric
 - **FR-001**: La home MUST mostrare le voci nell'ordine scelto, ognuna con la sua casella, e il conteggio delle fatte sul totale.
 - **FR-002**: L'utente MUST poter mettere e togliere la spunta direttamente in home con un solo tocco, senza conferma.
 - **FR-003**: Le voci fatte MUST restare visibili, barrate e nella stessa posizione.
-- **FR-004**: Con tutte le voci fatte il riquadro MUST ridursi a una riga riapribile; senza voci MUST NOT comparire.
+- **FR-004**: Con tutte le voci fatte il riquadro MUST ridursi a una riga riapribile; senza voci MUST comparire con l'invito a creare l'elenco.
 - **FR-005**: Il riquadro MUST avere il collegamento «Gestisci» alla pagina delle Impostazioni.
 - **FR-006**: Le Impostazioni MUST avere la voce «Cose da fare», dove si aggiungono, rinominano, riordinano ed eliminano le voci; l'eliminazione MUST chiedere conferma.
 - **FR-007**: Il testo di una voce MUST avere da 1 a 120 caratteri e MUST NOT ripetere quello di un'altra voce (senza distinguere maiuscole e spazi iniziali o finali).

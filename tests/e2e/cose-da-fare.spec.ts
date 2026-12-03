@@ -15,12 +15,10 @@ test('cose da fare: proposte, spunta, ordine, nome, eliminazione', async ({ page
   utente = u.utente;
   await entraNelBrowser(page, u.utente, u.codice);
   const riquadro = page.getByRole('region', { name: 'Cose da fare' });
-  await page.waitForLoadState('networkidle');
-  await expect(riquadro).toHaveCount(0);
+  await expect(riquadro.getByText(/L'elenco è vuoto/)).toBeVisible();
 
   // Impostazioni: voci proposte
-  await page.goto('/app/impostazioni/');
-  await page.getByRole('link', { name: /^Cose da fare/ }).click();
+  await riquadro.getByRole('link', { name: "Crea l'elenco" }).click();
   await page.getByRole('button', { name: 'Aggiungi le voci proposte' }).click();
   await expect(page.getByText('Voci aggiunte: le trovi in home.')).toBeVisible();
 
