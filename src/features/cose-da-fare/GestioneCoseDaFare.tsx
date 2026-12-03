@@ -248,7 +248,7 @@ export function GestioneCoseDaFare() {
               opzioni={PRIORITA}
               aiuto={{
                 argomento: 'priorità',
-                testo: 'Quanto preme: «Subito» in rosso, «A breve» in blu, «Quando puoi» in verde. Non cambia l’ordine delle voci.',
+                testo: 'Quanto preme: «Subito» in rosso, «A breve» in blu, «Quando posso» in verde. Non cambia l’ordine delle voci.',
               }}
             />
             <CampoData

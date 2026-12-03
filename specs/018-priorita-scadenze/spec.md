@@ -36,7 +36,7 @@ A ogni voce si dà una priorità, riconoscibile da colore e nome.
 |---|---|---|
 | Subito | urgente | rosso |
 | A breve | normale | blu |
-| Quando puoi | con calma | verde |
+| Quando posso | con calma | verde |
 
 **Why this priority**: fa vedere a colpo d'occhio da dove partire.
 
@@ -78,7 +78,7 @@ A ogni voce si può dare una data di scadenza, o toglierla.
 
 - **FR-001**: Casella e prima riga di testo MUST essere allineate (scarto massimo 2 px), su telefono e PC.
 - **FR-002**: Il riquadro MUST mostrare una barra di avanzamento oltre al conteggio.
-- **FR-003**: Ogni voce MUST avere una priorità tra «Subito», «A breve» e «Quando puoi»; predefinita «A breve».
+- **FR-003**: Ogni voce MUST avere una priorità tra «Subito», «A breve» e «Quando posso»; predefinita «A breve».
 - **FR-004**: La priorità MUST essere indicata sia dal colore sia dal nome.
 - **FR-005**: Ogni voce MUST poter avere una scadenza, facoltativa e rimovibile, mostrata come nella US3.
 - **FR-006**: Priorità e scadenza MUST impostarsi nelle Impostazioni quando si aggiunge o si modifica una voce; i campi MUST avere l'aiuto «?».
